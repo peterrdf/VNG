@@ -1,1 +1,4 @@
-./build-ifcengine-ftp-x64.sh "ifcengine" "2026" "Code-IFCENGINE-20260827_C++11.zip" "demo"
+Code-IFCENGINE-20261128-2_C++11
+
+./
+../IDSValidator/

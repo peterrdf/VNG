@@ -12,12 +12,13 @@
 #ifndef __RDF_LTD__IDS_H
 #define __RDF_LTD__IDS_H
 
+#include <list>
+
 // Implements buildingSMART Information Delivery Specification
 // https://github.com/buildingSMART/IDS/tree/master/Documentation
 
 #include "_xml.h"
 #include "ifcengine.h"
-#include <list>
 
 namespace RDF
 {
@@ -187,7 +188,7 @@ namespace RDF
 
         protected:
             std::string m_cardinality;
-            std::string m_minOccurs;
+            std::string m_minOccurs{ "1" };
             std::string m_maxOccurs;
             std::string m_dataType;
             std::string& m_datatype;
@@ -431,7 +432,7 @@ namespace RDF
             Cardinality GetCardinality(Context& ctx);
 
         private:
-            std::string m_minOccurs;
+            std::string m_minOccurs{ "1" };
             std::string m_maxOccurs;
 
             MultiTypeValueCache m_minOccursVal;

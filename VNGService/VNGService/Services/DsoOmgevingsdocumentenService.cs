@@ -121,6 +121,21 @@ namespace VNGService.Services
             int bboxSize,
             string? function)
         {
+            if (string.IsNullOrWhiteSpace(regelingId))
+            {
+                throw new ArgumentException("RegelingId cannot be null or empty.", nameof(regelingId));
+            }
+
+            if (bboxSize <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(bboxSize), "Bounding box size must be greater than zero.");
+            }
+
+            if (string.IsNullOrWhiteSpace(function))
+            {
+                throw new ArgumentException(nameof(function), nameof(function));
+            }
+
             var functions = function.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             var regulationTextAnnotations = await FetchRegulationTextAnnotationsAsync(regelingId);

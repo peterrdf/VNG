@@ -385,9 +385,9 @@ namespace VNGService.Pages
             try
             {
                 long owlInstance = ImportBase64Model(owlModel, modelsDir, base64Content);
-                double[] length = Engine.GetDatatypeProperty_inDouble(owlInstance, Engine.GetPropertyByName(owlModel, "length"));
+                double[]? length = Engine.GetDatatypeProperty_inDouble(owlInstance, Engine.GetPropertyByName(owlModel, "length"));
 
-                return new JsonResult(new { Length = length.Length == 1 ? length[0] : 0.0 });
+                return new JsonResult(new { Length = length?.Length == 1 ? length[0] : 0.0 });
             }
             catch (Exception ex)
             {

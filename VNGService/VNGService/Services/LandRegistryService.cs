@@ -269,16 +269,18 @@ namespace VNGService.Services
                 for (int i = 0; i < featuresCollection.Count; i++)
                 {
                     var parcel = featuresCollection[i];
-                    if ((parcel.Feature?.Geometry != null) && !string.IsNullOrEmpty(parcel.Perceel?.IdentificatieLokaalID))
+                    if ((parcel.Feature?.Geometry is not null) && 
+                        (parcel.Perceel is not null) && 
+                        !string.IsNullOrEmpty(parcel.Perceel.IdentificatieLokaalID))
                     {
                         string name = "Parcel ";
                         name += parcel.Perceel.KadastraleGemeenteWaarde ?? "$";
                         name += " (";
                         name += parcel.Perceel.AKRKadastraleGemeenteCodeWaarde ?? "$";
                         name += ") ";
-                        name += parcel.Perceel?.Sectie ?? "$";
+                        name += parcel.Perceel.Sectie ?? "$";
                         name += " ";
-                        name += parcel.Perceel?.Perceelnummer.ToString() ?? "$";
+                        name += parcel.Perceel.Perceelnummer.ToString() ?? "$";
 
                         long owlParcelInstance = RetrievePDOKGeometry(
                             owlModel,
@@ -290,11 +292,11 @@ namespace VNGService.Services
                         {
                             //#todo: fix base64 encoding support for Unicode properties
                             // Properties
-                            //string value = parcel.Perceel?.Perceelnummer.ToString() ?? "$";
+                            //string value = parcel.Perceel.Perceelnummer.ToString() ?? "$";
                             //SetStringPropertyW(owlParcelInstance, perceelnummerProperty, value);
-                            //value = parcel.Perceel?.KadastraleGemeenteWaarde ?? "$";
+                            //value = parcel.Perceel.KadastraleGemeenteWaarde ?? "$";
                             //SetStringPropertyW(owlParcelInstance, kadastraleGemeenteWaardeProperty, value);
-                            //value = parcel.Perceel?.AKRKadastraleGemeenteCodeWaarde ?? "$";
+                            //value = parcel.Perceel.AKRKadastraleGemeenteCodeWaarde ?? "$";
                             //SetStringPropertyW(owlParcelInstance, AKRKadastraleGemeenteCodeWaardeProperty, value);
 
                             using var memoryStream = new MemoryStream();
@@ -429,7 +431,7 @@ namespace VNGService.Services
         #region OWL API Interop
         const long DATATYPEPROPERTY_TYPE_WCHAR_T_ARRAY = 8;
 
-        [DllImport(Engine.enginedll, EntryPoint = "SetDatatypeProperty")]
+        [DllImport(Engine.libengine, EntryPoint = "SetDatatypeProperty")]
         public static extern Int64 SetDatatypeProperty(Int64 owlInstance, Int64 owlDatatypeProperty, IntPtr values, Int64 card);
 
         private static void SetStringPropertyW(long owlInstance, long property, string value)

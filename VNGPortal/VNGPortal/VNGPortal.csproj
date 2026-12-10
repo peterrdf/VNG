@@ -244,6 +244,9 @@
 		<None Update="SeedData\SPARQL\retrieve-building-elements.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\select-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\XML\RetrieveBuildingElements.xml">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>

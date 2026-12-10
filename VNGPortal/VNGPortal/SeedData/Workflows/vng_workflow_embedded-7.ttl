@@ -9,7 +9,7 @@ wf:workflow-7 a wf:Workflow ;
         wf:step-0  wf:step-1  wf:step-2  wf:step-3  wf:step-4
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
-        wf:step-15
+        wf:step-15 wf:step-16
     ) .
 
 wf:step-0 a wf:Step ;
@@ -92,15 +92,20 @@ wf:step-12 a wf:Step ;
 
 wf:step-13 a wf:Step ;
     wf:id 13 ;
-    wf:name "IFC to RDF conversion" ;
-    wf:type "IFC2RDF" .
+    wf:name "Check Geo-referencing" ;
+    wf:type "CHECK-GEOREFERENCING" .
 
 wf:step-14 a wf:Step ;
     wf:id 14 ;
-    wf:name "IFC Geometry to RDF conversion" ;
-    wf:type "IFCGEOMETRY2RDF" .
+    wf:name "IFC to RDF conversion" ;
+    wf:type "IFC2RDF" .
 
 wf:step-15 a wf:Step ;
     wf:id 15 ;
+    wf:name "IFC Geometry to RDF conversion" ;
+    wf:type "IFCGEOMETRY2RDF" .
+
+wf:step-16 a wf:Step ;
+    wf:id 16 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .

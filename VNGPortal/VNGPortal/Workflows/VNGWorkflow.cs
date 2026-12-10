@@ -76,6 +76,29 @@ namespace VNGPortal.Workflows
                 {
                     switch (step.Type)
                     {
+                        case "CHECK-GEOREFERENCING":
+                            {
+                                if (await IsGeoReferenced(modelPath))
+                                {
+                                    _logger.LogInformation("Workflow step: '{StepName}' executed successfully. Geo-referencing found.", step.Name);
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Geo-referencing found.",
+                                        false);
+                                }
+                                else
+                                {
+                                    _logger.LogWarning("Workflow step: '{StepName}' executed successfully. No Geo-referencing found.", step.Name);
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Geo-referencing found.",
+                                        false);
+                                }
+                            }
+                            break;
+
                         case "IFC2RDF":
                             {
                                 var jarPath = Path.Combine(Directory.GetCurrentDirectory(), "IFC2RDF", "ifc2rdf-1.4.7-shaded.jar");
@@ -603,6 +626,91 @@ namespace VNGPortal.Workflows
             {
                 throw new NotImplementedException("Success Views");
             }
+        }
+
+        public Task<bool> IsGeoReferenced(string filePath)
+        {
+            // Add null terminator to byte arrays for P/Invoke marshaling
+            var filePathBytes = Encoding.UTF8.GetBytes(filePath + "\0");
+            var schemaBytes = Encoding.UTF8.GetBytes("\0");
+            var sdaiModel = IFCEngine.sdaiOpenModelBN(0, filePathBytes, schemaBytes);
+            if (sdaiModel == 0)
+            {
+                _logger.LogError("Failed to open IFC model: {FilePath}", filePath);
+                return Task.FromResult(false);
+            }
+
+            double dEastings = 0.0;
+            double dNorthings = 0.0;
+
+            long owlModel = 0;
+            IFCEngine.owlGetModel(sdaiModel, out owlModel);
+
+            long sdaiAggr = IFCEngine.sdaiGetEntityExtentBN(sdaiModel, "IFCMAPCONVERSION");
+            if (sdaiAggr == 0)
+            {
+                _logger.LogWarning("No IFCMAPCONVERSION entity found in the model.");
+                return Task.FromResult(false);
+            }
+
+            IFCEngine.engiGetAggrElement(sdaiAggr, 0, IFCEngine.sdaiINSTANCE, out long sdaiIfcMapConversionInstance);
+            if (sdaiIfcMapConversionInstance == 0)
+            {
+                _logger.LogWarning("No instance of IFCMAPCONVERSION found in the model.");
+                return Task.FromResult(false);
+            }
+
+            long sdaiIfcMapConversionEntity = IFCEngine.sdaiGetInstanceType(sdaiIfcMapConversionInstance);
+            if (sdaiIfcMapConversionEntity == 0)
+            {
+                _logger.LogWarning("Failed to get the entity type of the IFCMAPCONVERSION instance.");
+                return Task.FromResult(false);
+            }
+
+            long iIndex = 0;
+            long sdaiAttr = IFCEngine.engiGetEntityAttributeByIndex(
+                sdaiIfcMapConversionEntity,
+                iIndex++,
+                false,
+                true);
+
+            while (sdaiAttr != 0)
+            {
+                IFCEngine.engiGetEntityArgumentName(sdaiIfcMapConversionEntity,
+                    iIndex,
+                    IFCEngine.sdaiSTRING,
+                    out IntPtr attributeName);
+                if (attributeName != IntPtr.Zero)
+                {
+                    string? strAttributeName = Marshal.PtrToStringAnsi(attributeName);
+                    if (strAttributeName == "Eastings")
+                    {
+                        if (IFCEngine.sdaiGetAttrBN(sdaiIfcMapConversionInstance, strAttributeName, IFCEngine.sdaiREAL, out dEastings) == 0)
+                        {
+                            _logger.LogWarning("Failed to get Eastings attribute.");
+                            return Task.FromResult(false);
+                        }
+                    }
+                    else if (strAttributeName == "Northings")
+                    {
+                        if (IFCEngine.sdaiGetAttrBN(sdaiIfcMapConversionInstance, strAttributeName, IFCEngine.sdaiREAL, out dNorthings) == 0)
+                        {
+                            _logger.LogWarning("Failed to get Northings attribute.");
+                            return Task.FromResult(false);
+                        }
+                    }
+                }
+
+                sdaiAttr = IFCEngine.engiGetEntityAttributeByIndex(
+                    sdaiIfcMapConversionEntity,
+                    iIndex++,
+                    false,
+                    true);
+            } // while (sdaiAttr != 0)
+
+            IFCEngine.sdaiCloseModel(sdaiModel);
+
+            return Task.FromResult(true);
         }
 
         public bool GetGeoReference(string filePath, out double dX, out double dY)

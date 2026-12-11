@@ -1,0 +1,48 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:RetrieveFireRatingViolations a sp:Query ;
+    sp:id "RetrieveFireRatingViolations" ;
+    sp:description """
+        Retrieves the geometry of the elements whose fire rating cannot be read (REVIEW_REQUIRED), for the 3D view.
+        1. Finds the ifc:IfcPropertySingleValue properties named "FireRating" or "Fire Rating" and reads the text value.
+        2. The text is normalized (spaces removed, upper-cased) and FILTER keeps only values that do not match the EN 13501-2 notation (e.g. 'REI 60').
+        3. The property is linked to its element through ifc:IfcPropertySet and ifc:IfcRelDefinesByProperties, and the GlobalId string value of the element is read.
+        4. In the graph <https://vng.nl/geometries/> it matches the geometry with the same rdf:type and geom:globalId, and reads geom:base64Data.
+        5. The result is ordered by ?ifcElement, and the geometry is shown in the 3D view (geometryVariable = base64Data).
+        """ ;
+    sp:parameters (
+        [ a sp:Parameter ; sp:type "geometry" ; sp:value "base64Data" ]
+        [ a sp:Parameter ; sp:type "ui" ; sp:name "zoomTo" ; sp:value "true" ]
+    ) ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+PREFIX geom:    <https://vng.nl/geometry/>
+
+SELECT ?ifcElement ?globalIdValue ?fireRating ?base64Data
+WHERE {
+    ?property       ifc:name_IfcProperty/express:hasString                      ?name ;
+                    ifc:nominalValue_IfcPropertySingleValue/express:hasString   ?fireRating .
+    FILTER(LCASE(STR(?name)) IN ("firerating", "fire rating"))
+    FILTER(!REGEX(UCASE(REPLACE(STR(?fireRating), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
+
+    ?pset           ifc:hasProperties_IfcPropertySet                            ?property .
+    ?rel            ifc:relatingPropertyDefinition_IfcRelDefinesByProperties    ?pset ;
+                    ifc:relatedObjects_IfcRelDefinesByProperties                ?ifcElement .
+
+    ?ifcElement     rdf:type                ?ifcType ;
+                    ifc:globalId_IfcRoot    ?globalIdNode .
+    ?globalIdNode   rdf:type                ifc:IfcGloballyUniqueId ;
+                    express:hasString       ?globalIdValue .
+
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry   rdf:type                ?ifcType ;
+                    geom:globalId           ?globalIdValue ;
+                    geom:base64Data         ?base64Data .
+    }
+}
+ORDER BY ?ifcElement
+""" .

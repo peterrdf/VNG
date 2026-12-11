@@ -1,0 +1,21 @@
+@prefix shacl: <https://vng.nl/shacl/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+shacl:ValidateFireRating a shacl:Validation ;
+    shacl:id "ValidateFireRating" ;    
+    shacl:shapeUri "parse-fire-rating.ttl" ;
+    shacl:views ( shacl:ValidateFireRating-view-0 ) .
+
+# ---------------------------------------------------------------- View 0
+shacl:ValidateFireRating-view-0 a shacl:View ;
+    shacl:id "ValidateFireRating-view-0" ;
+    shacl:type "violation" ;
+    shacl:visualization "3dview" ;
+    shacl:queries (
+        shacl:ValidateFireRating-view-0-query-0
+    ) .
+
+shacl:ValidateFireRating-view-0-query-0 a shacl:Query ;
+    shacl:id "RetrieveTopologicalRelationViolations" ;    
+    shacl:queryUri "retrieve-fire-rating-violations.ttl" .

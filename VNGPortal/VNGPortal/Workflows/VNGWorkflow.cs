@@ -357,7 +357,11 @@ namespace VNGPortal.Workflows
                                     throw new Exception($"SHACL shape is empty for workflow step: '{step.Name}'");
                                 }
 
-                                var result = await SPARQLServer.ExecuteSHACLAsync(DatasetName, "https://vng.nl/geometries/", shape);
+                                var shaclGraph = step.Parameters.TryGetValue("shaclGraph", out var graphParameter) && !string.IsNullOrEmpty(graphParameter)
+                                    ? graphParameter
+                                    : "https://vng.nl/geometries/";
+
+                                var result = await SPARQLServer.ExecuteSHACLAsync(DatasetName, shaclGraph, shape);
                                 if (!string.IsNullOrEmpty(result))
                                 {
                                     bool hasViolations = result.IndexOf("sh:Violation") != -1;

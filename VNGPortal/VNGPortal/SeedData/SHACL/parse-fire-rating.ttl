@@ -1,0 +1,57 @@
+@prefix shacl: <https://vng.nl/shacl/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+shacl:ParseFireRatingShape a shacl:Shape ;
+    shacl:id "ParseFireRatingShape" ;
+    shacl:description """
+        F37 - PARSE_FIRE_RATING. This SHACL shape checks that the fire resistance text can be converted into criteria and minutes.
+        1. ifc:IfcPropertySingleValue is targeted (sh:targetClass).
+        2. A SPARQL-based constraint (sh:sparql) reads the property name and its text value, and only considers properties named "FireRating" or "Fire Rating".
+        3. The text is normalized (spaces removed, upper-cased) and matched against the EN 13501-2 notation: criteria letters R, E, I, W (e.g. REI, EI, R) followed by the number of minutes (e.g. 'REI 60' => criteria REI, minutes 60).
+        4. The GlobalId of the element that owns the property is resolved through IfcPropertySet and IfcRelDefinesByProperties.
+        5. A fire rating that does not match is reported as REVIEW_REQUIRED (not readable).
+        6. The result message is "REVIEW_REQUIRED: fire rating '...' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: ...".
+        7. The severity is sh:Warning.
+        """ ;
+    shacl:shape """
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix geom:    <https://vng.nl/geometry/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#> .
+@prefix express: <https://w3id.org/express#> .
+
+geom:FireRatingShape
+    a sh:NodeShape ;
+    sh:targetClass ifc:IfcPropertySingleValue ;
+
+    sh:sparql [
+        sh:prefixes [
+            sh:declare [
+                sh:prefix "ifc" ;
+                sh:namespace "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "express" ;
+                sh:namespace "https://w3id.org/express#"^^xsd:anyURI
+            ]
+        ] ;
+        sh:select \"\"\"
+            SELECT $this ?value ?globalId
+            WHERE {
+                $this ifc:name_IfcProperty/express:hasString ?name ;
+                      ifc:nominalValue_IfcPropertySingleValue/express:hasString ?value .
+                FILTER(LCASE(STR(?name)) IN ("firerating", "fire rating"))
+                FILTER(!REGEX(UCASE(REPLACE(STR(?value), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
+
+                ?pset ifc:hasProperties_IfcPropertySet $this .
+                ?rel  ifc:relatingPropertyDefinition_IfcRelDefinesByProperties ?pset ;
+                      ifc:relatedObjects_IfcRelDefinesByProperties ?element .
+                ?element ifc:globalId_IfcRoot/express:hasString ?globalId .
+            }
+        \"\"\" ;
+        sh:message "REVIEW_REQUIRED: fire rating '{?value}' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: {?globalId}" ;
+    ] ;
+    sh:severity sh:Warning .
+""" .

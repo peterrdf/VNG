@@ -1,0 +1,31 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:RetrieveTopologyViolations-Gebruiksfunctie-Brandcompartimenten a sp:Query ;
+    sp:id "RetrieveTopologyViolations-Gebruiksfunctie-Brandcompartimenten" ;
+    sp:description """
+        Retrieves the geometry of the 'Gebruiksfunctie' elements that violate the topological relation rule, for the 3D view.
+        1. In the graph <https://vng.nl/geometries/> it selects the geometries marked with geom:relationKind "Gebruiksfunctie-Brandcompartimenten".
+        2. It reads geom:globalId, geom:base64Data and geom:topologicalRelation.
+        3. FILTER keeps only geometries whose relation is not "CONTAINED BY".
+        4. The result is ordered by ?geometry, and the geometry is shown in the 3D view (geometryVariable = base64Data).
+        """ ;
+    sp:parameters (
+        [ a sp:Parameter ; sp:type "geometry" ; sp:value "base64Data" ]
+        [ a sp:Parameter ; sp:type "ui" ; sp:name "zoomTo" ; sp:value "true" ]
+    ) ;
+    sp:query """
+PREFIX geom:    <https://vng.nl/geometry/>
+
+SELECT ?geometry ?globalIdValue ?base64Data ?topologicalRelation
+WHERE {
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry   geom:globalId                                ?globalIdValue ;
+                    geom:base64Data                              ?base64Data ;
+                    geom:gebruiksfunctieBrandcompartimentRelation ?topologicalRelation .
+        FILTER(?topologicalRelation NOT IN ("CONTAINED BY", "INVALID INPUT"))
+    }
+}
+ORDER BY ?geometry
+""" .

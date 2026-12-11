@@ -187,6 +187,9 @@
 		<None Update="SeedData\SHACL\validate-bboxes-ifcwall.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SHACL\validate-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SHACL\ValidateBBoxes-IfcWall.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -206,6 +209,9 @@
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\validate-topological-relations.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SHACL\ValidateTopologicalRelations-Gebruiksfunctie-Brandcompartimenten.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\ValidateTopologicalRelations.ttl">
@@ -232,6 +238,9 @@
 		<None Update="SeedData\SPARQL\insert-projections.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\insert-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\insert-topological-relations.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -241,7 +250,13 @@
 		<None Update="SeedData\SPARQL\insert-topological-relations-ifcwall-ifcroof.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\retrieve-brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\retrieve-building-elements.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SPARQL\retrieve-topology-violations-gebruiksfunctie-brandcompartimenten.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\select-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">

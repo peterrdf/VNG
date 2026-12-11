@@ -286,7 +286,7 @@
 		<None Update="SeedData\SPARQL\InsertAreas.xml">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SPARQL\retrieve-topology-vialolations-ifcwall-ifcroof.ttl">
+		<None Update="SeedData\SPARQL\retrieve-topology-violations-ifcwall-ifcroof.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-living-areas.ttl">

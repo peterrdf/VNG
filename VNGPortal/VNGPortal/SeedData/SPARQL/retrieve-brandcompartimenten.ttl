@@ -8,7 +8,8 @@ sp:RetrieveBrandcompartimenten a sp:Query ;
         Retrieves the geometries of the 'Brandcompartimenten' to show as context in the 3D view.
         1. Finds the IfcGroups/IfcZones whose label contains 'Brandcompartimenten' and their children via IfcRelAssignsToGroup.
         2. In the graph <https://vng.nl/geometries/> it matches the geometry of each child by geom:globalId and reads geom:base64Data.
-        3. The result is ordered by ?groupLabel, and the geometry is shown in the 3D view (geometryVariable = geometry).
+        3. All geometries are accumulated in a single string (delimiter ';'), combined into a collection and colored.
+        4. The resulting collection is shown in the 3D view (geometryVariable = geometry).
         """ ;
     sp:parameters (
         [ a sp:Parameter ; sp:type "geometry" ; sp:value "geometry" ]
@@ -18,27 +19,34 @@ PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
 PREFIX express: <https://w3id.org/express#>
 PREFIX geom:    <https://vng.nl/geometry/>
+PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
 
-SELECT ?groupLabel ?child ?geometry
+SELECT ?geometry
 WHERE {
-    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+    {
+        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR=";") AS ?allBase64)
+        WHERE {
+            VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
 
-    ?group          rdf:type                    ?groupType ;
-                    ifc:name_IfcRoot            ?groupNameNode .
-    ?groupNameNode  express:hasString           ?groupLabel .
-    FILTER CONTAINS(LCASE(STR(?groupLabel)), "brandcompartimenten")
+            ?group          rdf:type                    ?groupType ;
+                            ifc:name_IfcRoot            ?groupNameNode .
+            ?groupNameNode  express:hasString           ?groupLabel .
+            FILTER CONTAINS(LCASE(STR(?groupLabel)), "brandcompartimenten")
 
-    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
-                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
-                    ifc:relatedObjects_IfcRelAssigns ?child .
+            ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                            ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                            ifc:relatedObjects_IfcRelAssigns ?child .
 
-    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
-    ?globalIdNode   express:hasString           ?globalIdValue .
+            ?child          ifc:globalId_IfcRoot        ?globalIdNode .
+            ?globalIdNode   express:hasString           ?globalIdValue .
 
-    GRAPH <https://vng.nl/geometries/> {
-        ?geom       geom:globalId               ?globalIdValue ;
-                    geom:base64Data             ?geometry .
+            GRAPH <https://vng.nl/geometries/> {
+                ?geom       geom:globalId               ?globalIdValue ;
+                            geom:base64Data             ?base64Data .
+            }
+        }
     }
+    FILTER(?allBase64 != "")
+    BIND(vng:gmColor(vng:gmCollection(?allBase64), 0.0, 1.0, 0.0, 0.2) AS ?geometry)
 }
-ORDER BY ?groupLabel ?child
 """ .

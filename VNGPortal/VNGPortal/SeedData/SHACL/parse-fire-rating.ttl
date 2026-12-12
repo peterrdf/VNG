@@ -12,7 +12,7 @@ shacl:ParseFireRatingShape a shacl:Shape ;
         4. The GlobalId of the element that owns the property is resolved through IfcPropertySet and IfcRelDefinesByProperties.
         5. A fire rating that does not match is reported as REVIEW_REQUIRED (not readable).
         6. The result message is "REVIEW_REQUIRED: fire rating '...' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: ...".
-        7. The severity is sh:Warning.
+        7. The severity is sh:Violation. Fuseki does not report sh:Warning, and the workflow only flags reports that contain sh:Violation. The REVIEW_REQUIRED prefix in the message marks the result as a manual review.
         """ ;
     shacl:shape """
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
@@ -43,7 +43,10 @@ geom:FireRatingShape
                 $this ifc:name_IfcProperty/express:hasString ?name ;
                       ifc:nominalValue_IfcPropertySingleValue/express:hasString ?value .
                 FILTER(LCASE(STR(?name)) IN ("firerating", "fire rating"))
-                FILTER(!REGEX(UCASE(REPLACE(STR(?value), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
+                # acceptable values: REI 60, REI 60-M, REI-60, REI-60M, REI 60 MIN., REI 60MIN., EI 30, R 30, E 30, I 30, W 30
+                FILTER(!REGEX(UCASE(REPLACE(STR(?value), " ", "")), "^(REI|RE|EI|R|E|I|W)?(-?M)?-?[0-9]+(MIN.?)?"))
+                # The regex above is a bit more lenient than the EN 13501-2 notation, to allow for variations in how the fire rating is written. The expected notation is: criteria letters (R, E, I, W) followed by the number of minutes (e.g. 'REI 60'). The regex allows for optional spaces, optional hyphens, and optional "MIN." suffix.
+                # FILTER(!REGEX(UCASE(REPLACE(STR(?value), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
 
                 ?pset ifc:hasProperties_IfcPropertySet $this .
                 ?rel  ifc:relatingPropertyDefinition_IfcRelDefinesByProperties ?pset ;
@@ -53,5 +56,5 @@ geom:FireRatingShape
         \"\"\" ;
         sh:message "REVIEW_REQUIRED: fire rating '{?value}' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: {?globalId}" ;
     ] ;
-    sh:severity sh:Warning .
+    sh:severity sh:Violation .
 """ .

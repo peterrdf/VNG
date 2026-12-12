@@ -360,6 +360,7 @@ namespace VNGPortal.Workflows
                                 var shaclGraph = step.Parameters.TryGetValue("shaclGraph", out var graphParameter) && !string.IsNullOrEmpty(graphParameter)
                                     ? graphParameter
                                     : "https://vng.nl/geometries/";
+                                _logger.LogInformation("Executing SHACL validation for shape: '{Shape}' in graph: '{Graph}'", shape, shaclGraph);
 
                                 var result = await SPARQLServer.ExecuteSHACLAsync(DatasetName, shaclGraph, shape);
                                 if (!string.IsNullOrEmpty(result))

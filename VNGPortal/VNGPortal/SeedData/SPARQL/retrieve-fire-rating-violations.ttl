@@ -5,10 +5,10 @@
 sp:RetrieveFireRatingViolations a sp:Query ;
     sp:id "RetrieveFireRatingViolations" ;
     sp:description """
-        Retrieves the geometry of the elements whose fire rating cannot be read (REVIEW_REQUIRED), for the 3D view.
+        Retrieves the geometry of the elements whose fire rating cannot be parsed (REVIEW_REQUIRED), for the 3D view.
         1. Finds the ifc:IfcPropertySingleValue properties named "FireRating" or "Fire Rating" and reads the text value.
         2. The text is normalized (spaces removed, upper-cased) and FILTER keeps only values that do not match the EN 13501-2 notation (e.g. 'REI 60').
-        3. The property is linked to its element through ifc:IfcPropertySet and ifc:IfcRelDefinesByProperties, and the GlobalId string value of the element is read.
+        3. The property is linked to its element through ifc:IfcPropertySet, either with ifc:IfcRelDefinesByProperties (element level) or ifc:IfcRelDefinesByType (type level), and the GlobalId string value of the element is read.
         4. In the graph <https://vng.nl/geometries/> it matches the geometry with the same rdf:type and geom:globalId, and reads geom:base64Data.
         5. The result is ordered by ?ifcElement, and the geometry is shown in the 3D view (geometryVariable = base64Data).
         """ ;
@@ -22,16 +22,27 @@ PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
 PREFIX express: <https://w3id.org/express#>
 PREFIX geom:    <https://vng.nl/geometry/>
 
-SELECT ?ifcElement ?globalIdValue ?fireRating ?base64Data
+SELECT DISTINCT ?ifcElement ?globalIdValue ?fireRating ?base64Data
 WHERE {
     ?property       ifc:name_IfcProperty/express:hasString                      ?name ;
                     ifc:nominalValue_IfcPropertySingleValue/express:hasString   ?fireRating .
     FILTER(LCASE(STR(?name)) IN ("firerating", "fire rating"))
-    FILTER(!REGEX(UCASE(REPLACE(STR(?fireRating), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
+    # acceptable values: REI 60, REI 60-M, REI-60, REI-60M, REI 60 MIN., REI 60MIN., EI 30, R 30, E 30, I 30, W 30
+    FILTER(!REGEX(UCASE(REPLACE(STR(?fireRating), " ", "")), "^(REI|RE|EI|R|E|I|W)?(-?M)?-?[0-9]+(MIN.?)?"))
+    # The regex above is a bit more lenient than the EN 13501-2 notation, to allow for variations in how the fire rating is written. The expected notation is: criteria letters (R, E, I, W) followed by the number of minutes (e.g. 'REI 60'). The regex allows for optional spaces, optional hyphens, and optional "MIN." suffix.
+    # FILTER(!REGEX(UCASE(REPLACE(STR(?fireRating), " ", "")), "^(REI|RE|EI|R|E|I|W)(-?M)?-?[0-9]+"))
 
     ?pset           ifc:hasProperties_IfcPropertySet                            ?property .
-    ?rel            ifc:relatingPropertyDefinition_IfcRelDefinesByProperties    ?pset ;
+    {
+        ?rel        ifc:relatingPropertyDefinition_IfcRelDefinesByProperties    ?pset ;
                     ifc:relatedObjects_IfcRelDefinesByProperties                ?ifcElement .
+    }
+    UNION
+    {
+        ?type       ifc:hasPropertySets_IfcTypeObject                           ?pset .
+        ?typeRel    ifc:relatingType_IfcRelDefinesByType                        ?type ;
+                    ifc:relatedObjects_IfcRelDefinesByType                      ?ifcElement .
+    }
 
     ?ifcElement     rdf:type                ?ifcType ;
                     ifc:globalId_IfcRoot    ?globalIdNode .

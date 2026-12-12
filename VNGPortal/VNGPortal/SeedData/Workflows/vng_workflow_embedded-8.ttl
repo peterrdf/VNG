@@ -89,8 +89,8 @@ wf:step-14 a wf:Step ;
     wf:name "Validate Fire Rating" ;
     wf:description "Validates the fire resistance (brandwerendheid) of the separating elements. The fire rating text (e.g. 'REI 60') is checked against the EN 13501-2 notation and parsed into criteria (R, E, I, W) and minutes. Ratings that cannot be read are reported as REVIEW_REQUIRED." ;
     wf:type "SHACL" ;
-    wf:shaclGraph "default" ;
-    wf:shaclValidationRef "ValidateFireRating.ttl" .
+    wf:shaclValidationRef "ValidateFireRating.ttl" ;
+    wf:shaclGraph "default" .
 
 # 08 — Brandwerendheid {#pc-regel-8}; Step 7 — Compare
 # todo: wf:step-15

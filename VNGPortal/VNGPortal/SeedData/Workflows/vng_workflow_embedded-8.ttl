@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# 08 — Brandwerendheid {#pc-regel-8} (08 — Fire resistance {#pc-rule-8})
+#
+
 wf:workflow-8 a wf:Workflow ;
     wf:id 8 ;
     wf:name "Regel #8: Brandwerendheid" ;
@@ -10,6 +14,10 @@ wf:workflow-8 a wf:Workflow ;
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10  wf:step-14
     ) .
+
+#
+# Step 1 — Model and IDS check
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -74,16 +82,28 @@ wf:step-10 a wf:Step ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
 
-# 08 — Brandwerendheid {#pc-regel-8}; Step 2 — Bbl lookup
+#
+# Step 2 — Bbl lookup
+#
+
 # todo: wf:step-11
 
-# 08 — Brandwerendheid {#pc-regel-8}; Step 3 — Scope exemption
+#
+# Step 3 — Scope exemption
+#
+
 # todo: wf:step-12
 
-# 08 — Brandwerendheid {#pc-regel-8}; Steps 4 and 5 — Compartments and their separating elements
+#
+# Steps 4 and 5 — Compartments and their separating elements
+#
+
 # todo: wf:step-13
 
-# 08 — Brandwerendheid {#pc-regel-8}; Step 6 — Fire rating
+#
+# Step 6 — Fire rating
+#
+
 wf:step-14 a wf:Step ;
     wf:id 14 ;
     wf:name "Validate Fire Rating" ;
@@ -92,8 +112,14 @@ wf:step-14 a wf:Step ;
     wf:shaclValidationRef "ValidateFireRating.ttl" ;
     wf:shaclGraph "default" .
 
-# 08 — Brandwerendheid {#pc-regel-8}; Step 7 — Compare
+#
+# Step 7 — Compare
+#
+ 
 # todo: wf:step-15
 
-# 08 — Brandwerendheid {#pc-regel-8}; Report result and evidence
+#
+# Report result and evidence
+#
+
 # todo: wf:step-15

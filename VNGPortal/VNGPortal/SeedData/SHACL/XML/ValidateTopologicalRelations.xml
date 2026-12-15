@@ -34,8 +34,8 @@
 					   (geometryVariable = base64Data).
 				-->
 				<sparql>
-					<id><![CDATA[RetrieveTopologicalRelationVialolations]]></id>
-					<query uri="retrieve-topology-vialolations-ifcwall-ifcroof.ttl">
+					<id><![CDATA[RetrieveTopologicalRelationViolations]]></id>
+					<query uri="retrieve-topology-violations-ifcwall-ifcroof.ttl">
 					</query>
 					<geometryVariable><![CDATA[base64Data]]></geometryVariable>
 					<zoomTo>true</zoomTo>

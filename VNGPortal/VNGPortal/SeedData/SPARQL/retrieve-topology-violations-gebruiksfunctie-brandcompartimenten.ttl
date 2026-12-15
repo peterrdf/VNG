@@ -1,0 +1,40 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:RetrieveTopologyViolations-Gebruiksfunctie-Brandcompartimenten a sp:Query ;
+    sp:id "RetrieveTopologyViolations-Gebruiksfunctie-Brandcompartimenten" ;
+    sp:description """
+        Retrieves the geometry of the 'Gebruiksfunctie' elements that violate the topological relation rule, for the 3D view.
+        1. In the graph <https://vng.nl/geometries/> it selects the geometries marked with geom:relationKind "Gebruiksfunctie-Brandcompartimenten".
+        2. It reads geom:base64Data and geom:gebruiksfunctieBrandcompartimentRelation.
+        3. FILTER keeps only geometries whose relation is not "CONTAINED BY" or "INVALID INPUT".
+        4. All remaining geometries are accumulated in a single string (delimiter ';'), combined into a collection and colored.
+        5. If no geometries remain, no result is returned.
+        6. The resulting collection is shown in the 3D view (geometryVariable = geometry).
+        """ ;
+    sp:parameters (
+        [ a sp:Parameter ; sp:type "geometry" ; sp:value "geometry" ]
+        [ a sp:Parameter ; sp:type "ui" ; sp:name "zoomTo" ; sp:value "true" ]
+    ) ;
+    sp:query """
+PREFIX geom:    <https://vng.nl/geometry/>
+PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
+
+SELECT ?geometry
+WHERE {
+    {
+        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR=";") AS ?allBase64)
+        WHERE {
+            GRAPH <https://vng.nl/geometries/> {
+                ?geom       geom:globalId                                ?globalIdValue ;
+                            geom:base64Data                              ?base64Data ;
+                            geom:gebruiksfunctieBrandcompartimentRelation ?topologicalRelation .
+                FILTER(?topologicalRelation NOT IN ("CONTAINED BY", "INVALID INPUT"))
+            }
+        }
+    }
+    FILTER(?allBase64 != "")
+    BIND(vng:gmColor(vng:gmCollection(?allBase64), 1.0, 0.0, 0.0) AS ?geometry)
+}
+""" .

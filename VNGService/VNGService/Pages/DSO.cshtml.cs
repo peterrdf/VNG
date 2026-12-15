@@ -927,7 +927,7 @@ namespace VNGService.Pages
         #region OWL API Interop
         const long DATATYPEPROPERTY_TYPE_WCHAR_T_ARRAY = 8;
 
-        [DllImport(Engine.enginedll, EntryPoint = "SetDatatypeProperty")]
+        [DllImport(Engine.libengine, EntryPoint = "SetDatatypeProperty")]
         public static extern Int64 SetDatatypeProperty(Int64 owlInstance, Int64 owlDatatypeProperty, IntPtr values, Int64 card);
 
         private static void SetStringPropertyW(long owlInstance, long property, string value)

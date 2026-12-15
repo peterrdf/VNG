@@ -18,7 +18,10 @@ using namespace RDF::IDS;
 
 #include <climits>
 #include <cfloat>
-#include <math.h>
+
+#include <cmath>
+#include <cstdlib>
+
 #include <stdarg.h>
 
 /// <summary>
@@ -1143,7 +1146,9 @@ static void splitString(const std::string& input, std::set<std::string>& result)
 /// </summary>
 bool Specification::SuitableIfcVersion(Context& ctx)
 {
-    //Each Specification may specify the IFC schema(s) that it applies to. This is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result
+    //Each Specification may specify the IFC schema(s) that it applies to. 
+    //However this is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result
+    //according https://github.com/buildingSMART/IDS/blob/development/Documentation/ImplementersDocumentation/TestCases/ids/pass-specification_version_is_purely_metadata_and_does_not_impact_pass_or_fail_result.ids
 
     if (!m_ifcVersionChecked) {
         m_ifcVersionChecked = true;
@@ -1158,13 +1163,13 @@ bool Specification::SuitableIfcVersion(Context& ctx)
             const char* ifcVersion = nullptr;
             switch (ctx.GetIfcVersion(&ifcVersion)) {
                 case Context::IfcVersion::Ifc2x3:
-                    match = all.find("IFC2x3") != all.end();
+                    match = all.find("IFC2X3") != all.end();
                     break;
                 case Context::IfcVersion::Ifc4:
                     match = all.find("IFC4") != all.end();
                     break;
                 case Context::IfcVersion::Ifc4x3:
-                    match = all.find("IFC4x3") != all.end();
+                    match = all.find("IFC4X3") != all.end();
                     break;
                 default:
                     assert(0);
@@ -1172,10 +1177,10 @@ bool Specification::SuitableIfcVersion(Context& ctx)
             }
 
             if (!match) {
-                ctx.LogMsg(MsgLevel::Warning, "Specification is intended for %s but model has version %s", m_ifcVersion.c_str(), ifcVersion);
+                ctx.LogMsg(MsgLevel::Warning, "Specification is intended for %s but model has version %s (note, this is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result) )", m_ifcVersion.c_str(), ifcVersion);
             }
         }
-    }
+    }   
 
     return true;
 }

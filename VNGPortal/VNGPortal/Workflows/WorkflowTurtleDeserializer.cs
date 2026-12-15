@@ -15,7 +15,8 @@ public static class WorkflowTurtleDeserializer
     {
         ["idsFile"] = "idsFile",
         ["queryUri"] = "queryUri",
-        ["shaclValidationRef"] = "shaclValidationRef"
+        ["shaclValidationRef"] = "shaclValidationRef",
+        ["shaclGraph"] = "shaclGraph"
     };
 
     public static Workflow? Deserialize(string ttlFilePath)

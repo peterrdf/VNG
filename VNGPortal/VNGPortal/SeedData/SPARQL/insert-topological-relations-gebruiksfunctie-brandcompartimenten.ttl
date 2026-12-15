@@ -1,0 +1,78 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:InsertTopologicalRelations-Gebruiksfunctie-Brandcompartimenten a sp:Query ;
+    sp:id "InsertTopologicalRelations-Gebruiksfunctie-Brandcompartimenten" ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+PREFIX geom:    <https://vng.nl/geometry/>
+PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
+
+DELETE {
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry geom:gebruiksfunctieBrandcompartimentRelation ?oldRelation .
+    }
+}
+INSERT {
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry geom:gebruiksfunctieBrandcompartimentRelation ?topologicalRelation .
+    }
+}
+WHERE {
+    # Children of the 'Gebruiksfunctie' groups/zones
+    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+
+    ?group          rdf:type                    ?groupType ;
+                    ifc:name_IfcRoot            ?groupNameNode .
+    ?groupNameNode  express:hasString           ?groupLabel .
+    FILTER CONTAINS(LCASE(STR(?groupLabel)), "gebruiksfunctie")
+
+    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                    ifc:relatedObjects_IfcRelAssigns ?child .
+
+    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
+    ?globalIdNode   express:hasString           ?globalIdValue .
+
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry   geom:globalId               ?globalIdValue ;
+                    geom:base64Data             ?base64Data1 .
+    }
+
+    # Geometries of all children of the 'Brandcompartimenten' groups/zones, joined with '|'
+    {
+        SELECT (GROUP_CONCAT(?base64Data2; SEPARATOR="|") AS ?allBase64)
+        WHERE {
+            VALUES ?bcGroupType { ifc:IfcGroup ifc:IfcZone }
+
+            ?bcGroup        rdf:type            ?bcGroupType ;
+                            ifc:name_IfcRoot    ?bcNameNode .
+            ?bcNameNode     express:hasString   ?bcLabel .
+            FILTER CONTAINS(LCASE(STR(?bcLabel)), "brandcompartimenten")
+
+            ?bcRel          rdf:type            ifc:IfcRelAssignsToGroup ;
+                            ifc:relatingGroup_IfcRelAssignsToGroup ?bcGroup ;
+                            ifc:relatedObjects_IfcRelAssigns ?bcChild .
+
+            ?bcChild        ifc:globalId_IfcRoot ?bcGidNode .
+            ?bcGidNode      express:hasString   ?bcGlobalId .
+
+            GRAPH <https://vng.nl/geometries/> {
+                ?bcGeometry geom:globalId       ?bcGlobalId ;
+                            geom:base64Data     ?base64Data2 .
+            }
+        }
+    }
+
+    BIND(vng:gmTopology(?base64Data1, ?allBase64) AS ?topologicalRelation)
+
+    OPTIONAL {
+        GRAPH <https://vng.nl/geometries/> {
+            ?geometry geom:gebruiksfunctieBrandcompartimentRelation ?oldRelation .
+        }
+    }
+}
+""" .

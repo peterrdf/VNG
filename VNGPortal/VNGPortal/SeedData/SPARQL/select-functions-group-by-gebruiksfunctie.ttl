@@ -1,0 +1,32 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:SelectFunctions-Gebruiksfunctie a sp:Query ;
+    sp:id "SelectFunctions-Gebruiksfunctie" ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+
+SELECT ?function (COUNT(DISTINCT ?child) AS ?count)
+WHERE {
+    # Children of the 'Gebruiksfunctie' groups/zones
+    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+
+    ?group          rdf:type                    ?groupType ;
+                    ifc:name_IfcRoot            ?groupNameNode .
+    ?groupNameNode  express:hasString           ?groupLabel .
+    FILTER CONTAINS(LCASE(STR(?groupLabel)), "gebruiksfunctie")
+
+    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                    ifc:relatedObjects_IfcRelAssigns ?child .
+
+    # Function, e.g. "Kantoorfunctie Unit 0.1"
+    ?child          ifc:longName_IfcSpatialElement ?functionNode .
+    ?functionNode   express:hasString           ?function .
+}
+GROUP BY ?function
+ORDER BY DESC(?count) ?function
+""" .

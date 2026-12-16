@@ -9,8 +9,8 @@ sp:RetrieveTopologyViolations-Gebruiksfunctie-Brandcompartimenten a sp:Query ;
         1. In the graph <https://vng.nl/geometries/> it selects the geometries marked with geom:relationKind "Gebruiksfunctie-Brandcompartimenten".
         2. It reads geom:base64Data and geom:gebruiksfunctieBrandcompartimentRelation.
         3. FILTER keeps only geometries whose relation is not "CONTAINED BY" or "INVALID INPUT".
-        4. All remaining geometries are accumulated in a single string (delimiter ';'), combined into a collection and colored.
-        5. If no geometries remain, no result is returned.
+        4. All remaining geometries are combined into a single collection by the aggregate vng:gmCollectionAgg and colored.
+        5. If no geometries remain, the aggregate returns no value and no result is returned.
         6. The resulting collection is shown in the 3D view (geometryVariable = geometry).
         """ ;
     sp:parameters (
@@ -24,17 +24,17 @@ PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
 SELECT ?geometry
 WHERE {
     {
-        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR="|") AS ?allBase64)
+        SELECT (vng:gmCollectionAgg(?base64Data) AS ?collection)
         WHERE {
             GRAPH <https://vng.nl/geometries/> {
-                ?geom       geom:globalId                                ?globalIdValue ;
-                            geom:base64Data                              ?base64Data ;
-                            geom:gebruiksfunctieBrandcompartimentRelation ?topologicalRelation .
+                ?geom geom:globalId                                  ?globalIdValue ;
+                      geom:base64Data                                ?base64Data ;
+                      geom:gebruiksfunctieBrandcompartimentRelation  ?topologicalRelation .
                 FILTER(?topologicalRelation NOT IN ("CONTAINED BY", "INVALID INPUT"))
             }
         }
     }
-    FILTER(?allBase64 != "")
-    BIND(vng:gmColor(vng:gmCollection(?allBase64), 1.0, 0.0, 0.0) AS ?geometry)
+    FILTER(BOUND(?collection) && ?collection != "")
+    BIND(vng:gmColor(?collection, 1.0, 0.0, 0.0) AS ?geometry)
 }
 """ .

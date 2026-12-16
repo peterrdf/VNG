@@ -8,7 +8,7 @@ sp:RetrieveBrandcompartimenten a sp:Query ;
         Retrieves the geometries of the 'Brandcompartimenten' to show as context in the 3D view.
         1. Finds the IfcGroups/IfcZones whose label contains 'Brandcompartimenten' and their children via IfcRelAssignsToGroup.
         2. In the graph <https://vng.nl/geometries/> it matches the geometry of each child by geom:globalId and reads geom:base64Data.
-        3. All geometries are accumulated in a single string (delimiter ';'), combined into a collection and colored.
+        3. All geometries are combined into a collection by the aggregate vng:gmCollectionAgg and colored.
         4. The resulting collection is shown in the 3D view (geometryVariable = geometry).
         """ ;
     sp:parameters (
@@ -24,7 +24,7 @@ PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
 SELECT ?geometry
 WHERE {
     {
-        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR="|") AS ?allBase64)
+        SELECT (vng:gmCollectionAgg(?base64Data) AS ?collection)
         WHERE {
             VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
 
@@ -46,7 +46,7 @@ WHERE {
             }
         }
     }
-    FILTER(?allBase64 != "")
-    BIND(vng:gmColor(vng:gmCollection(?allBase64), 0.0, 1.0, 0.0, 0.2) AS ?geometry)
+    FILTER(BOUND(?collection) && ?collection != "")
+    BIND(vng:gmColor(?collection, 0.0, 1.0, 0.0, 0.2) AS ?geometry)
 }
 """ .

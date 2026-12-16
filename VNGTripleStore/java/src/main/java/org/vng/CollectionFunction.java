@@ -54,10 +54,13 @@ public class CollectionFunction extends FunctionBase {
             }
         }
 
+        return create(args.stream().map(NodeValue::getString).collect(Collectors.toList()));
+    }
+
+    /** Shared by the function and the aggregate. */
+    static NodeValue create(List<String> base64Contents) {
         try {
-            String joined = args.stream()
-                .map(NodeValue::getString)
-                .collect(Collectors.joining(DELIMITER));
+            String joined = String.join(DELIMITER, base64Contents);
 
             String body = form("base64Contents", joined);
 

@@ -30,7 +30,7 @@ public class CollectionFunction extends FunctionBase {
     private static final Logger LOG = LoggerFactory.getLogger(CollectionFunction.class);
     private static final String SERVICE_BASE_URL = "http://vngservice:8080";
     private static final Duration TIMEOUT = Duration.ofMinutes(5);
-    private static final String DELIMITER = ";";
+    private static final String DELIMITER = "|";
 
     private static final HttpClient CLIENT = HttpClient.newBuilder()
         .connectTimeout(TIMEOUT)

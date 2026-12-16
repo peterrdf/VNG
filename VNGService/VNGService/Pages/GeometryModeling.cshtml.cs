@@ -361,7 +361,7 @@ namespace VNGService.Pages
                 return BadRequest("base64Contents is required.");
             }
 
-            var contents = base64Contents.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var contents = base64Contents.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var modelPaths = new List<string>();
 
             long owlModel = Engine.CreateModel();

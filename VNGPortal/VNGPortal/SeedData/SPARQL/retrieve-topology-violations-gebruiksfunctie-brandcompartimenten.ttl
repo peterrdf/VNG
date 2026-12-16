@@ -24,7 +24,7 @@ PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
 SELECT ?geometry
 WHERE {
     {
-        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR=";") AS ?allBase64)
+        SELECT (GROUP_CONCAT(STR(?base64Data); SEPARATOR="|") AS ?allBase64)
         WHERE {
             GRAPH <https://vng.nl/geometries/> {
                 ?geom       geom:globalId                                ?globalIdValue ;

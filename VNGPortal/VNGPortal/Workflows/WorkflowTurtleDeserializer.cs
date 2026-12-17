@@ -13,10 +13,22 @@ public static class WorkflowTurtleDeserializer
     // TTL predicate local name -> Step.Parameters key (same keys the XML format produces)
     private static readonly Dictionary<string, string> ParameterMap = new()
     {
+        // IDS
         ["idsFile"] = "idsFile",
+
+        // SPARQL queries
         ["queryUri"] = "queryUri",
+
+        // SHACL validation
         ["shaclValidationRef"] = "shaclValidationRef",
-        ["shaclGraph"] = "shaclGraph"
+        ["shaclGraph"] = "shaclGraph",
+
+        // BBL requirement lookup
+        ["bblTable"] = "bblTable",
+        ["bblRequirement"] = "bblRequirement",
+        ["bblRequirementValue"] = "bblRequirementValue",
+        ["bblRequirementComparison"] = "bblRequirementComparison",
+        ["bblRequirementComparisonTolerance"] = "bblRequirementComparisonTolerance"
     };
 
     public static Workflow? Deserialize(string ttlFilePath)

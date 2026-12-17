@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using VDS.RDF.Query;
+using VNGPortal.Compliance.Bbl;
 using VNGPortal.IFC2RDF;
 using VNGPortal.Pages;
 using VNGPortal.Services;
@@ -409,6 +410,22 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
+                            case "GET_BBL_REQUIREMENT":
+                            {
+                                string bblTable = step.Parameters["bblTable"];
+                                string bblRequirement = step.Parameters["bblRequirement"];
+                                string bblValue = await GetBBLRequirement(bblTable, bblRequirement);                                
+                                _variables.Add(new Variable(bblRequirement, bblValue));
+                                _logger.LogInformation("Workflow step: '{StepName}' executed successfully. BBL Requirement: '{BBLTable}:{BBLRequirement}' = '{BBLValue}'", step.Name, bblTable, bblRequirement, bblValue);
+
+                                await _signalRStatus.SendProgressUpdate(
+                                    taskDescriptor.GroupName,
+                                    (float)currentStep / stepsCount,
+                                    $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. BBL Requirement: '{bblRequirement}' = '{bblValue}'.",
+                                    false);
+                            }
+                            break;
+
                         default:
                             _logger.LogError("Unknown Step Type: {StepType}.", step.Type);
                             break;
@@ -433,6 +450,22 @@ namespace VNGPortal.Workflows
                 false);
 
             return true;
+        }
+
+        private Task<string> GetBBLRequirement(string bblTable, string bblRequirement)
+        {
+            // #bbl
+            string bblValue = string.Empty;
+
+            if (bblTable == "4.49")
+            {
+                if (bblRequirement == "maximumCompartmentArea")
+                    bblValue = "10"; // m2
+                else if (bblRequirement == "minimumWBDBO")
+                    bblValue = "60"; // min
+            }
+
+            return Task.FromResult(bblValue);
         }
 
         private async Task CreateSHACLViews(

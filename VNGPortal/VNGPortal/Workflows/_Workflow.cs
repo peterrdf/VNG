@@ -6,15 +6,13 @@ namespace VNGPortal.Workflows
 {
     public abstract class _Workflow
     {
-        protected record Variable(string Name, object Value);
-
         #region Fields
         protected readonly ILogger _logger;
         protected readonly IConfiguration _configuration;
         protected readonly ISignalRStatusService _signalRStatus;
         protected readonly string _groupName;
         protected readonly Workflow _workflow;
-        protected readonly List<Variable> _variables = new List<Variable>();
+        protected readonly Dictionary<string, object> _variables = new();
         #endregion // Fields
 
         #region Methods

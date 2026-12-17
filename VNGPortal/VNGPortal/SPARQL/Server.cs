@@ -381,5 +381,41 @@ namespace VNGPortal.SPARQL
                 return null;
             });
         }
+
+        public async Task<List<string>?> RetrieveValues(SparqlResultSet resultSet, string valueField)
+        {
+            ArgumentNullException.ThrowIfNull(resultSet);
+            ArgumentException.ThrowIfNullOrWhiteSpace(valueField);
+
+            return await Task.Run(() =>
+            {
+                List<string> values = new();
+                foreach (var result in resultSet)
+                {
+                    if (!result.TryGetValue(valueField, out var node) || node == null)
+                    {
+                        continue;
+                    }
+                    
+                    var value = node switch
+                    {
+                        VDS.RDF.ILiteralNode literal => literal.Value,
+                        VDS.RDF.IUriNode uriNode => uriNode.Uri.ToString(),
+                        _ => node.ToString()
+                    };
+
+                    values.Add(node.ToString());
+                }
+
+                if (values.Count > 0)
+                {
+                    return values;
+                }
+
+                _logger.LogWarning("Field '{ValueField}' not found in result set.", valueField);
+
+                return null;
+            });
+        }
     }
 }

@@ -410,12 +410,60 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
-                            case "GET_BBL_REQUIREMENT":
+                        case "GET_USE_FUNCTIONS":
                             {
+                                var query = string.Empty;
+                                if (SPARQLQueries.TryGetValue("select-functions-group-by-gebruiksfunctie.ttl", out var sparqlQueryPath))
+                                {
+                                    _logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
+                                    SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
+                                    query = sparqlQuery?.Query ?? string.Empty;
+                                    if (string.IsNullOrEmpty(query))
+                                    {
+                                        throw new Exception($"SPARQL query is empty for workflow step: '{step.Name}'");
+                                    }
+                                    _logger.LogInformation("SPARQL query loaded: '{Query}'", query);
+                                }
+
+                                await _signalRStatus.SendQueryUpdate(taskDescriptor.GroupName, "SPARQL Query", query, "", false);
+                                var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
+                                var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
+                                if ((useFunctions != null) && (useFunctions.Count > 0))
+                                {
+                                    _variables.Add("useFunctions", useFunctions);
+                                    _variables.Add("mainUseFunction", useFunctions[0]);
+
+                                    _logger.LogInformation("Workflow step: '{StepName}' executed successfully. Use Functions: '{UseFunctions}'", step.Name, string.Join(", ", useFunctions));
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", useFunctions)}'.",
+                                        false);
+                                }
+                                else
+                                {
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Use Functions found.",
+                                        false);
+                                }
+                            }
+                            break;
+
+                        case "GET_BBL_REQUIREMENT":
+                            {
+                                if (!_variables.TryGetValue("mainUseFunction", out var mainUseFunctionObj) || (mainUseFunctionObj is not string))
+                                {
+                                    throw new Exception($"Workflow step: '{step.Name}' requires 'mainUseFunction' variable to be set. Please ensure that the 'GET_USE_FUNCTIONS' step is executed before this step.");
+                                }
+
+                                var mainUseFunction = mainUseFunctionObj as string ?? string.Empty;
+
                                 string bblTable = step.Parameters["bblTable"];
                                 string bblRequirement = step.Parameters["bblRequirement"];
-                                string bblValue = await GetBBLRequirement(bblTable, bblRequirement);                                
-                                _variables.Add(new Variable(bblRequirement, bblValue));
+                                string bblValue = await GetBBLRequirement(bblTable, mainUseFunction, bblRequirement);
+                                _variables.Add(bblRequirement, bblValue);
                                 _logger.LogInformation("Workflow step: '{StepName}' executed successfully. BBL Requirement: '{BBLTable}:{BBLRequirement}' = '{BBLValue}'", step.Name, bblTable, bblRequirement, bblValue);
 
                                 await _signalRStatus.SendProgressUpdate(
@@ -425,6 +473,22 @@ namespace VNGPortal.Workflows
                                     false);
                             }
                             break;
+
+                        //case "CALCULATE_AREA":
+                        //                                {
+                        //        string query = step.Parameters["query"];
+                        //        await _signalRStatus.SendQueryUpdate(taskDescriptor.GroupName, "SPARQL Query", query, "", false);
+                        //        var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
+                        //        var areaValue = await SPARQLServer.RetrieveValue(queryResult, "area", 0);
+                        //        _variables.Add(new StringVariable("calculatedArea", areaValue));
+                        //        _logger.LogInformation("Workflow step: '{StepName}' executed successfully. Calculated Area: '{CalculatedArea}'", step.Name, areaValue);
+                        //        await _signalRStatus.SendProgressUpdate(
+                        //            taskDescriptor.GroupName,
+                        //            (float)currentStep / stepsCount,
+                        //            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Calculated Area: '{areaValue}'.",
+                        //            false);
+                        //    }
+                        //    break;
 
                         default:
                             _logger.LogError("Unknown Step Type: {StepType}.", step.Type);
@@ -452,7 +516,7 @@ namespace VNGPortal.Workflows
             return true;
         }
 
-        private Task<string> GetBBLRequirement(string bblTable, string bblRequirement)
+        private Task<string> GetBBLRequirement(string bblTable, string useFunction, string bblRequirement)
         {
             // #bbl
             string bblValue = string.Empty;
@@ -464,6 +528,8 @@ namespace VNGPortal.Workflows
                 else if (bblRequirement == "minimumWBDBO")
                     bblValue = "60"; // min
             }
+
+            _logger.LogInformation("Retrieved BBL Requirement: '{BBLTable}:{UseFunction}:{BBLRequirement}' = '{BBLValue}'", bblTable, useFunction, bblRequirement, bblValue);
 
             return Task.FromResult(bblValue);
         }

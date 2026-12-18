@@ -187,7 +187,7 @@
 		<None Update="SeedData\SHACL\validate-bboxes-ifcwall.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SHACL\parse-fire-rating.ttl">
+		<None Update="SeedData\SHACL\validate-fire-rating.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\validate-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">
@@ -266,6 +266,12 @@
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-fire-rating-violations.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SPARQL\calculate-brandcompartimenten-area.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SPARQL\select-brandcompartimenten-geometry.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\select-functions-gebruiksfunctie.ttl">

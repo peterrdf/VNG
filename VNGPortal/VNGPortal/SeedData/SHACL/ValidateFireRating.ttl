@@ -4,7 +4,7 @@
 
 shacl:ValidateFireRating a shacl:Validation ;
     shacl:id "ValidateFireRating" ;    
-    shacl:shapeUri "parse-fire-rating.ttl" ;
+    shacl:shapeUri "validate-fire-rating.ttl" ;
     shacl:views ( shacl:ValidateFireRating-view-0 ) .
 
 # ---------------------------------------------------------------- View 0

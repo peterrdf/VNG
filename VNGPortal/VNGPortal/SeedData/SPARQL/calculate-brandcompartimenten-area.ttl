@@ -1,0 +1,42 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:Select-Brandcompartimenten-Geometry a sp:Query ;
+    sp:id "Select-Brandcompartimenten-Geometry" ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+PREFIX geom:    <https://vng.nl/geometry/>
+PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
+
+SELECT ?group ?groupLabel ?child ?globalIdValue ?function ?base64Data ?area
+WHERE {
+    # Children of the 'Brandcompartimenten' groups/zones
+    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+
+    ?group          rdf:type                    ?groupType ;
+                    ifc:name_IfcRoot            ?groupNameNode .
+    ?groupNameNode  express:hasString           ?groupLabel .
+    FILTER CONTAINS(LCASE(STR(?groupLabel)), "brandcompartimenten")
+
+    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                    ifc:relatedObjects_IfcRelAssigns ?child .
+
+    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
+    ?globalIdNode   express:hasString           ?globalIdValue .
+
+    # Function, e.g. "Kantoorfunctie Unit 0.1"
+    ?child          ifc:longName_IfcSpatialElement ?functionNode .
+    ?functionNode   express:hasString           ?function .
+
+    GRAPH <https://vng.nl/geometries/> {
+    	?geom       geom:globalId       		?globalIdValue ;
+                    geom:base64Data     		?base64Data .
+    }
+}
+BIND(vng:gmArea(?base64Data) AS ?area)
+ORDER BY ?groupLabel ?function
+""" .

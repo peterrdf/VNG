@@ -404,7 +404,7 @@ namespace VNGPortal.SPARQL
                         _ => node.ToString()
                     };
 
-                    values.Add(node.ToString());
+                    values.Add(value);
                 }
 
                 if (values.Count > 0)

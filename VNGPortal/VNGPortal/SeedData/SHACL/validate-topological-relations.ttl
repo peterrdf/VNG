@@ -9,7 +9,7 @@ shacl:ValidateTopologicalRelationsShape a shacl:Shape ;
         1. geom:GeometryShape targets every subject that has a geom:globalId (sh:targetSubjectsOf).
         2. A SPARQL-based constraint (sh:sparql) reads geom:globalId and geom:topologicalRelation of each target.
         3. A target is reported as a violation when geom:topologicalRelation is not "CONTAINED BY", which means the element is not fully inside the "wonen" (residential) areas.
-        4. The result message is "geom:topologicalRelation is NOT 'CONTAINED BY'. GlobalId: ...".
+        4. The result message is "geom:topologicalRelation is NOT 'CONTAINED BY'. GlobalId=[...]".
         5. The severity is sh:Violation.
         """ ;
     shacl:shape """
@@ -43,7 +43,7 @@ geom:GeometryShape
                 FILTER(?value NOT IN ("CONTAINED BY", "INVALID INPUT"))
             }
         \"\"\" ;
-        sh:message "geom:topologicalRelation is NOT 'CONTAINED BY'. GlobalId: {?globalId}" ;
+        sh:message "geom:topologicalRelation is NOT 'CONTAINED BY'. GlobalId=[{?globalId}]" ;
     ] ;
     sh:severity sh:Violation .
 """ .

@@ -11,8 +11,8 @@ shacl:ParseFireRatingShape a shacl:Shape ;
         3. The text is normalized (spaces removed, upper-cased) and matched against the EN 13501-2 notation: criteria letters R, E, I, W (e.g. REI, EI, R) followed by the number of minutes (e.g. 'REI 60' => criteria REI, minutes 60). Optional suffixes: -M, M, MIN, MIN.
         4. The GlobalId of the element that owns the property is resolved through IfcPropertySet and IfcRelDefinesByProperties.
         5. A fire rating that does not match is reported as REVIEW_REQUIRED (not readable).
-        6. The result message is "REVIEW_REQUIRED: fire rating '...' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: ...".
-        7. A readable fire rating with fewer minutes than the minimum (60) is reported as FIRE_RATING_TOO_LOW.
+        6. The result message is "REVIEW_REQUIRED: fire rating '...' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId=[...]".
+        7. A readable fire rating with fewer minutes than the minimum is reported as NON_COMPLIANT.
         8. The severity is sh:Violation. Fuseki does not report sh:Warning, and the workflow only flags reports that contain sh:Violation. The message prefix distinguishes the results.
         """ ;
     shacl:shape """
@@ -53,7 +53,7 @@ geom:FireRatingShape
                 ?element ifc:globalId_IfcRoot/express:hasString ?globalId .
             }
         \"\"\" ;
-        sh:message "REVIEW_REQUIRED: fire rating '{?value}' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId: {?globalId}" ;
+        sh:message "REVIEW_REQUIRED: fire rating '{?value}' is not readable (expected EN 13501-2, e.g. 'REI 60'). GlobalId=[{?globalId}]" ;
     ] ;
 
     # 2. Minimum minutes check
@@ -91,7 +91,7 @@ geom:FireRatingShape
                 ?element ifc:globalId_IfcRoot/express:hasString ?globalId .
             }
         \"\"\" ;
-        sh:message "FIRE_RATING_TOO_LOW: fire rating '{?value}' is {?minutes} min, minimum is 60. GlobalId: {?globalId}" ;
+        sh:message "NON_COMPLIANT: fire rating '{?value}' is {?minutes} min, minimum is 60. GlobalId=[{?globalId}]" ;
     ] ;
     sh:severity sh:Violation .
 """ .

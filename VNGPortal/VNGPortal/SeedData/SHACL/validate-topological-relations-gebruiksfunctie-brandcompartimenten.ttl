@@ -9,7 +9,7 @@ shacl:ValidateTopologicalRelationsGebruiksfunctieBrandcompartimentenShape a shac
         1. geom:GebruiksfunctieShape targets every subject that has a geom:globalId (sh:targetSubjectsOf).
         2. A SPARQL-based constraint (sh:sparql) reads geom:globalId and geom:gebruiksfunctieBrandcompartimentRelation of each target..
         3. A target is reported as a violation when geom:gebruiksfunctieBrandcompartimentRelation is not "CONTAINED BY", which means the element is not fully inside the 'Brandcompartimenten' geometries.
-        4. The result message is "geom:gebruiksfunctieBrandcompartimentRelation is NOT 'CONTAINED BY'. GlobalId: ...".
+        4. The result message is "geom:gebruiksfunctieBrandcompartimentRelation is NOT 'CONTAINED BY'. GlobalId=[...]".
         5. The severity is sh:Violation.
         """ ;
     shacl:shape """
@@ -41,7 +41,7 @@ geom:GebruiksfunctieShape
                 FILTER(?value NOT IN ("CONTAINED BY", "INVALID INPUT"))
             }
         \"\"\" ;
-        sh:message "geom:gebruiksfunctieBrandcompartimentRelation is NOT 'CONTAINED BY'. GlobalId: {?globalId}" ;
+        sh:message "geom:gebruiksfunctieBrandcompartimentRelation is NOT 'CONTAINED BY'. GlobalId=[{?globalId}]" ;
     ] ;
     sh:severity sh:Violation .
 """ .

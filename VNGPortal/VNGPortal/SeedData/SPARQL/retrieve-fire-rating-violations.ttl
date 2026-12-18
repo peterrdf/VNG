@@ -5,12 +5,12 @@
 sp:RetrieveFireRatingViolations a sp:Query ;
     sp:id "RetrieveFireRatingViolations" ;
     sp:description """
-        Retrieves the geometry of the elements whose fire rating cannot be parsed (REVIEW_REQUIRED) or is lower than 60 minutes (FIRE_RATING_TOO_LOW), for the 3D view.
+        Retrieves the geometry of the elements whose fire rating cannot be parsed (REVIEW_REQUIRED) or is lower than 60 minutes (NON_COMPLIANT), for the 3D view.
         1. Finds the ifc:IfcPropertySingleValue properties named "FireRating" or "Fire Rating" and reads the text value.
         2. The text is normalized (spaces removed, upper-cased) and FILTER keeps only values that do not match the EN 13501-2 notation (e.g. 'REI 60'), or whose minutes are lower than 60.
         3. The property is linked to its element through ifc:IfcPropertySet, either with ifc:IfcRelDefinesByProperties (element level) or ifc:IfcRelDefinesByType (type level), and the GlobalId string value of the element is read.
         4. In the graph <https://vng.nl/geometries/> it matches the geometry with the same rdf:type and geom:globalId, and reads geom:base64Data.
-        5. ?reason contains REVIEW_REQUIRED or FIRE_RATING_TOO_LOW.
+        5. ?reason contains REVIEW_REQUIRED or NON_COMPLIANT.
         6. The result is ordered by ?ifcElement, and the geometry is shown in the 3D view (geometryVariable = base64Data).
         """ ;
     sp:parameters (
@@ -35,7 +35,7 @@ WHERE {
     BIND(REGEX(?norm, "^[REIW]*-?[0-9]+(-?M(IN[.]?)?)?$") AS ?readable)
     # the minutes are only evaluated when the value is readable (||: true || error = true)
     FILTER(!?readable || xsd:integer(REPLACE(?norm, "^[REIW]*-?([0-9]+).*$", "$1")) < 60)
-    BIND(IF(?readable, "FIRE_RATING_TOO_LOW", "REVIEW_REQUIRED") AS ?reason)
+    BIND(IF(?readable, "NON_COMPLIANT", "REVIEW_REQUIRED") AS ?reason)
 
     ?pset           ifc:hasProperties_IfcPropertySet                            ?property .
     {

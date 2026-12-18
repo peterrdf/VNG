@@ -619,43 +619,29 @@ namespace VNGPortal.Workflows
                                 // Template Arguments
                                 //
 
-                                var templateArgRegExprParam = sparqlQueryDefinition.ParameterList.FirstOrDefault((p) =>
-                                {
-                                    if (p is SPARQLQueryParameter param)
-                                    {
-                                        return param.Type == "template" && param.Name == "regExpr";
-                                    }
-                                    return false;
-                                }, null);
+                                var templateParam = sparqlQueryDefinition.ParameterList.FirstOrDefault(p =>
+                                    p.Type == "template" &&
+                                    !string.IsNullOrEmpty(p.RegExpr) &&
+                                    !string.IsNullOrEmpty(p.RegExprGroup) &&
+                                    !string.IsNullOrEmpty(p.Target));
 
-                                var templateArgRegExprMatchParam = sparqlQueryDefinition.ParameterList.FirstOrDefault((p) =>
+                                if (templateParam != null)
                                 {
-                                    if (p is SPARQLQueryParameter param)
-                                    {
-                                        return param.Type == "template" && param.Name == "regExprMatch";
-                                    }
-                                    return false;
-                                });
+                                    _logger.LogInformation(
+                                        "SHACL Validation - SPARQL Query: '{ShapeId} - {QueryId}' - Template: RegExpr = '{RegExpr}', Group = '{Group}', Target = '{Target}'",
+                                        shaclValidation.Id, sparqlQueryDefinition.Id, templateParam.RegExpr, templateParam.RegExprGroup, templateParam.Target);
 
-                                var templateArgTargetParam = sparqlQueryDefinition.ParameterList.FirstOrDefault((p) =>
-                                {
-                                    if (p is SPARQLQueryParameter param)
-                                    {
-                                        return param.Type == "template" && param.Name == "target";
-                                    }
-                                    return false;
-                                });
-
-                                if ((templateArgRegExprParam != null) &&
-                                    (templateArgRegExprMatchParam != null) &&
-                                    (templateArgTargetParam != null))
-                                {
                                     var templateArgValue = string.Join(" ",
-                                    Regex.Matches(shaclResult, templateArgRegExprParam.RegExpr)
-                                        .Select(m => $"'{m.Groups[templateArgRegExprMatchParam.RegExprGroup]}'"));
-                                    query = query.Replace(templateArgTargetParam.Target, templateArgValue);
-                                    _logger.LogInformation("SHACL Validation - SPARQL Query: '{ShapeId} - {QueryId}' - Template Argument: '{TemplateArgName}' = '{TemplateArgValue}'", shaclValidation.Id, sparqlQueryDefinition.Id, templateArgTargetParam.Target, templateArgValue);
-                                    _logger.LogInformation("SPARQL Query: '{ShapeId} - {QueryId}' - Query: '{Query}'", shaclValidation.Id, sparqlQueryDefinition.Id, query);
+                                        Regex.Matches(shaclResult, templateParam.RegExpr)
+                                            .Select(m => $"'{m.Groups[templateParam.RegExprGroup]}'"));
+                                    query = query.Replace(templateParam.Target, templateArgValue);
+
+                                    _logger.LogInformation(
+                                        "SHACL Validation - SPARQL Query: '{ShapeId} - {QueryId}' - Template Argument: '{Target}' = '{Value}'",
+                                        shaclValidation.Id, sparqlQueryDefinition.Id, templateParam.Target, templateArgValue);
+                                    _logger.LogInformation(
+                                        "SPARQL Query: '{ShapeId} - {QueryId}' - Query: '{Query}'",
+                                        shaclValidation.Id, sparqlQueryDefinition.Id, query);
                                 }
 
                                 var geometryParam = sparqlQueryDefinition.ParameterList.FirstOrDefault((p) =>

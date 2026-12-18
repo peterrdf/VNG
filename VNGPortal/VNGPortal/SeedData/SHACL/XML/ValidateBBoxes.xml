@@ -33,11 +33,11 @@
 				-->
 				<sparql>
 					<id><![CDATA[RetrieveGeometryByGlobalIdTemplate]]></id>
-					<query uri="retrieve-geometry-by-globalId-template.ttl">
+					<query uri="retrieve-shacl-violations-geometry-template.ttl">
 					</query>
 					<parameters>
 						<templateArgRegExpr><![CDATA[GlobalId=\[(?<globalId>[^\]]+)\]]]></templateArgRegExpr>
-						<templateArgRegExprMatch><![CDATA[globalId]]></templateArgRegExprMatch>
+						<templateArgRegExprGroup><![CDATA[globalId]]></templateArgRegExprGroup>
 						<templateArgName><![CDATA[###GLOBAL_IDS_LIST###]]></templateArgName>
 					</parameters>
 					<geometryVariable><![CDATA[base64Data]]></geometryVariable>

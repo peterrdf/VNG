@@ -26,9 +26,7 @@ public static class WorkflowTurtleDeserializer
         // BBL requirement lookup
         ["bblTable"] = "bblTable",
         ["bblRequirement"] = "bblRequirement",
-        ["bblRequirementValue"] = "bblRequirementValue",
-        ["bblRequirementComparison"] = "bblRequirementComparison",
-        ["bblRequirementComparisonTolerance"] = "bblRequirementComparisonTolerance"
+        ["bblRequirementValue"] = "bblRequirementValue"
     };
 
     public static Workflow? Deserialize(string ttlFilePath)

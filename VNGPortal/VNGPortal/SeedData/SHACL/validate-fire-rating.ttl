@@ -15,6 +15,15 @@ shacl:ParseFireRatingShape a shacl:Shape ;
         7. A readable fire rating with fewer minutes than the minimum is reported as NON_COMPLIANT.
         8. The severity is sh:Violation. Fuseki does not report sh:Warning, and the workflow only flags reports that contain sh:Violation. The message prefix distinguishes the results.
         """ ;
+    shacl:parameters (
+        [ a shacl:Parameter ;
+          shacl:type "template" ;
+          shacl:name "minimumWBDBO" ;
+          shacl:value "60" ;
+          shacl:regExpr "(?<fireRating>###FIRE_RATING###)" ;
+          shacl:regExprGroup "fireRating" ;
+          shacl:target "###FIRE_RATING###" ]
+    ) ;
     shacl:shape """
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix geom:    <https://vng.nl/geometry/> .
@@ -83,7 +92,7 @@ geom:FireRatingShape
                 # only evaluate values that parse (same pattern as the parsing check)
                 FILTER(REGEX(?norm, "^[REIW]*-?[0-9]+(-?M(IN[.]?)?)?$"))
                 BIND(xsd:integer(REPLACE(?norm, "^[REIW]*-?([0-9]+).*$", "$1")) AS ?minutes)
-                FILTER(?minutes < 60)
+                FILTER(?minutes < ###FIRE_RATING###)
 
                 ?pset ifc:hasProperties_IfcPropertySet $this .
                 ?rel  ifc:relatingPropertyDefinition_IfcRelDefinesByProperties ?pset ;
@@ -91,7 +100,7 @@ geom:FireRatingShape
                 ?element ifc:globalId_IfcRoot/express:hasString ?globalId .
             }
         \"\"\" ;
-        sh:message "NON_COMPLIANT: fire rating '{?value}' is {?minutes} min, minimum is 60. GlobalId=[{?globalId}]" ;
+        sh:message "NON_COMPLIANT: fire rating '{?value}' is {?minutes} min, minimum is ###FIRE_RATING###. GlobalId=[{?globalId}]" ;
     ] ;
     sh:severity sh:Violation .
 """ .

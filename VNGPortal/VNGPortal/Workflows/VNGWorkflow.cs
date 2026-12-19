@@ -343,6 +343,10 @@ namespace VNGPortal.Workflows
 
                                                 var shachlShape = SHACLShapeTurtleDeserializer.Deserialize(shapeFilePath);
                                                 shape = shachlShape?.Shape ?? string.Empty;
+                                                if (shachlShape != null)
+                                                {
+                                                    shape = ApplyShapeParameters(shachlShape, shape);
+                                                }
                                                 _logger.LogInformation("SHACL shape loaded: '{Shape}'", shape);
                                             }
                                             else
@@ -532,6 +536,38 @@ namespace VNGPortal.Workflows
             _logger.LogInformation("Retrieved BBL Requirement: '{BBLTable}:{UseFunction}:{BBLRequirement}' = '{BBLValue}'", bblTable, useFunction, bblRequirement, bblValue);
 
             return Task.FromResult(bblValue);
+        }
+
+        private string ApplyShapeParameters(SHACLShape shaclShape, string shape)
+        {
+            foreach (var param in shaclShape.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
+            {
+                string? value = param.Value;
+                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
+                    _variables.TryGetValue(param.Name, out var variable))
+                {
+                    value = variable?.ToString();
+                }
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new Exception($"SHACL shape '{shaclShape.Id}': no value for template parameter '{param.Name}' ({param.Target}).");
+                }
+
+                shape = Regex.Replace(shape, param.RegExpr, m =>
+                {
+                    if (!string.IsNullOrEmpty(param.RegExprGroup) && m.Groups[param.RegExprGroup].Success)
+                    {
+                        var group = m.Groups[param.RegExprGroup];
+                        return m.Value.Substring(0, group.Index - m.Index) + value + m.Value.Substring(group.Index - m.Index + group.Length);
+                    }
+                    return value;
+                });
+
+                _logger.LogInformation("SHACL shape '{ShapeId}' - Template Argument: '{Target}' = '{Value}'", shaclShape.Id, param.Target, value);
+            }
+
+            return shape;
         }
 
         private async Task CreateSHACLViews(

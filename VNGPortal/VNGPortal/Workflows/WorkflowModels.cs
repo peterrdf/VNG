@@ -143,6 +143,34 @@ public class SHACLShape
 
     [XmlIgnore]
     public string? ShapeUri => ShapeElement.Attributes.GetValueOrDefault("uri");
+
+    /// <summary>Typed parameters from the Turtle format (sp:parameters).</summary>
+    [XmlIgnore]
+    public List<SHACLShapeParameter> ParameterList { get; set; } = new();
+}
+
+/// <summary>
+/// A typed shape parameter from the Turtle format. A "template" parameter replaces the matches of <see cref="RegExpr"/> in the shape text.
+/// </summary>
+public class SHACLShapeParameter
+{
+    /// <summary>"template".</summary>
+    public string Type { get; set; } = string.Empty;
+
+    /// <summary>Name of the workflow variable that provides the value (used when <see cref="Value"/> is empty).</summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Fixed value, if any.</summary>
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>Regular expression that finds the placeholder in the shape text.</summary>
+    public string RegExpr { get; set; } = string.Empty;
+
+    /// <summary>Named group of <see cref="RegExpr"/> that is replaced by the value (whole match if empty).</summary>
+    public string RegExprGroup { get; set; } = string.Empty;
+
+    /// <summary>Placeholder in the shape text.</summary>
+    public string Target { get; set; } = string.Empty;
 }
 
 [XmlRoot("shacl")]

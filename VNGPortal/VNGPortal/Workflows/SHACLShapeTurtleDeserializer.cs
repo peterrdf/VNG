@@ -58,12 +58,45 @@ public static class SHACLShapeTurtleDeserializer
             shape.Shape = inlineShape;
         }
 
+        // Optional: shacl:parameters ( [ ... ] [ ... ] )
+        shape.ParameterList = GetParameters(graph, shapeNode);
+
         return shape;
     }
 
-    private static string GetString(IGraph graph, INode subject, string localName)
+    private static List<SHACLShapeParameter> GetParameters(IGraph graph, INode shapeNode)
     {
-        var predicate = graph.CreateUriNode(new Uri(Ns + localName));
+        var result = new List<SHACLShapeParameter>();
+
+        var predicate = graph.CreateUriNode(new Uri(Ns + "parameters"));
+        var listRoot = graph.GetTriplesWithSubjectPredicate(shapeNode, predicate)
+                            .Select(t => t.Object)
+                            .FirstOrDefault();
+
+        if (listRoot == null)
+        {
+            return result;
+        }
+
+        foreach (var item in graph.GetListItems(listRoot))
+        {
+            result.Add(new SHACLShapeParameter
+            {
+                Type = GetString(graph, item, "type", Ns),
+                Name = GetString(graph, item, "name", Ns),
+                Value = GetString(graph, item, "value", Ns),
+                RegExpr = GetString(graph, item, "regExpr", Ns),
+                RegExprGroup = GetString(graph, item, "regExprGroup", Ns),
+                Target = GetString(graph, item, "target", Ns)
+            });
+        }
+
+        return result;
+    }
+
+    private static string GetString(IGraph graph, INode subject, string localName, string? ns = null)
+    {
+        var predicate = graph.CreateUriNode(new Uri((ns ?? Ns) + localName));
         var node = graph.GetTriplesWithSubjectPredicate(subject, predicate)
                         .Select(t => t.Object)
                         .FirstOrDefault();

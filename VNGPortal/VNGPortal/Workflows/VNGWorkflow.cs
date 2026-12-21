@@ -528,7 +528,7 @@ namespace VNGPortal.Workflows
             if (bblTable == "4.49")
             {
                 if (bblRequirement == "maximumCompartmentArea")
-                    bblValue = "10"; // m2
+                    bblValue = "50"; // m2
                 else if (bblRequirement == "minimumWBDBO")
                     bblValue = "60"; // min
             }

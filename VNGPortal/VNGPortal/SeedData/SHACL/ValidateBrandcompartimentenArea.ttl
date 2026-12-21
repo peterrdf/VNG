@@ -1,0 +1,21 @@
+@prefix shacl: <https://vng.nl/shacl/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+shacl:ValidateBrandcompartimentenArea a shacl:Validation ;
+    shacl:id "ValidateBrandcompartimentenArea" ;
+    shacl:shapeUri "validate-brandcompartimenten-area.ttl" ;
+    shacl:views ( shacl:ValidateBrandcompartimentenArea-view-0 ) .
+
+# ---------------------------------------------------------------- View 0
+shacl:ValidateBrandcompartimentenArea-view-0 a shacl:View ;
+    shacl:id "ValidateBrandcompartimentenArea-view-0" ;
+    shacl:type "violation" ;
+    shacl:visualization "3dview" ;
+    shacl:queries (
+        shacl:ValidateBrandcompartimentenArea-view-0-query-0
+    ) .
+
+shacl:ValidateBrandcompartimentenArea-view-0-query-0 a shacl:Query ;
+    shacl:id "RetrieveTopologicalRelationViolations" ;
+    shacl:queryUri "retrieve-shacl-violations-geometry-template.ttl" .

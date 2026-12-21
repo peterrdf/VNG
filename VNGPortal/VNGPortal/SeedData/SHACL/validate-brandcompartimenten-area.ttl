@@ -1,0 +1,83 @@
+@prefix shacl: <https://vng.nl/shacl/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+shacl:BrandcompartimentenAreaShape a shacl:Shape ;
+    shacl:id "BrandcompartimentenAreaShape" ;
+    shacl:description """
+        Brandcompartimenten minimum area. This SHACL shape checks that the area of every fire compartment is not smaller than the minimum.
+        1. ifc:IfcRelAssignsToGroup is targeted (sh:targetClass).
+        2. A SPARQL-based constraint (sh:sparql) selects the children of IfcGroup/IfcZone elements whose name contains "brandcompartimenten".
+        3. The geometry of each child is looked up in the graph <https://vng.nl/geometries/> by GlobalId, and the area is calculated with vng:gmArea.
+        4. An area smaller than the minimum is reported as NON_COMPLIANT.
+        5. The severity is sh:Violation.
+        """ ;
+    shacl:parameters (
+        [ a shacl:Parameter ;
+          shacl:type "template" ;
+          shacl:name "minimumCompartmentArea" ;
+          shacl:value "50" ;
+          shacl:regExpr "(?<compartmentArea>###MIN_COMPARTMENT_AREA###)" ;
+          shacl:regExprGroup "compartmentArea" ;
+          shacl:target "###MIN_COMPARTMENT_AREA###" ]
+    ) ;
+    shacl:shape """
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix geom:    <https://vng.nl/geometry/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#> .
+@prefix express: <https://w3id.org/express#> .
+
+geom:BrandcompartimentenAreaShape
+    a sh:NodeShape ;
+    sh:targetClass ifc:IfcRelAssignsToGroup ;
+
+    sh:sparql [
+        sh:prefixes [
+            sh:declare [
+                sh:prefix "ifc" ;
+                sh:namespace "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "express" ;
+                sh:namespace "https://w3id.org/express#"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "geom" ;
+                sh:namespace "https://vng.nl/geometry/"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "vng" ;
+                sh:namespace "http://vng.nl/geometry-ext.ttl#"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "xsd" ;
+                sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI
+            ]
+        ] ;
+        sh:select \"\"\"
+            SELECT $this ?groupLabel ?function ?globalIdValue ?area
+            WHERE {
+                $this ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                      ifc:relatedObjects_IfcRelAssigns ?child .
+
+                ?group ifc:name_IfcRoot/express:hasString ?groupLabel .
+                FILTER(CONTAINS(LCASE(STR(?groupLabel)), "brandcompartimenten"))
+
+                ?child ifc:globalId_IfcRoot/express:hasString ?globalIdValue ;
+                       ifc:longName_IfcSpatialElement/express:hasString ?function .
+
+                GRAPH <https://vng.nl/geometries/> {
+                    ?geom geom:globalId   ?globalIdValue ;
+                          geom:base64Data ?base64Data .
+                }
+
+                BIND(vng:gmArea(?base64Data) AS ?area)
+                FILTER(BOUND(?area) && ?area < ###MIN_COMPARTMENT_AREA###)
+            }
+        \"\"\" ;
+        sh:message "NON_COMPLIANT: fire compartment '{?function}' ({?groupLabel}) has area {?area}, minimum is ###MIN_COMPARTMENT_AREA###. GlobalId=[{?globalIdValue}]" ;
+    ] ;
+    sh:severity sh:Violation .
+""" .

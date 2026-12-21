@@ -14,7 +14,7 @@ wf:workflow-7 a wf:Workflow ;
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
         wf:step-15 wf:step-16 wf:step-17 wf:step-18 wf:step-19 
-        wf:step-20
+        wf:step-20 wf:step-21
     ) .
 
 #
@@ -158,6 +158,13 @@ wf:step-20 a wf:Step ;
 #
 # Step 5 — Compartment size
 #
+
+wf:step-21 a wf:Step ;
+    wf:id 21 ;
+    wf:name "Validate Brandcompartiment Area" ;
+    wf:description "Validates that the area of every element of the 'Brandcompartimenten' groups/zones is not smaller than the minimum compartment area. Compartments below the minimum are reported as violations." ;
+    wf:type "SHACL" ;
+    wf:shaclValidationRef "ValidateBrandcompartimentenArea.ttl" .
 
 #
 # Step 6 — WBDBO between compartments

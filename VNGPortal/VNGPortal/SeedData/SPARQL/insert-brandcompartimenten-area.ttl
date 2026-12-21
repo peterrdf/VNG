@@ -1,0 +1,54 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp:InsertBrandcompartimentenArea a sp:Query ;
+    sp:id "InsertBrandcompartimentenArea" ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+PREFIX geom:    <https://vng.nl/geometry/>
+PREFIX vng:     <http://vng.nl/geometry-ext.ttl#>
+
+DELETE {
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry geom:brandcompartimentArea ?oldArea .
+    }
+}
+INSERT {
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry geom:brandcompartimentArea ?area .
+    }
+}
+WHERE {
+    # Children of the 'Brandcompartimenten' groups/zones
+    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+
+    ?group          rdf:type                    ?groupType ;
+                    ifc:name_IfcRoot            ?groupNameNode .
+    ?groupNameNode  express:hasString           ?groupLabel .
+    FILTER CONTAINS(LCASE(STR(?groupLabel)), "brandcompartimenten")
+
+    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                    ifc:relatedObjects_IfcRelAssigns ?child .
+
+    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
+    ?globalIdNode   express:hasString           ?globalIdValue .
+
+    GRAPH <https://vng.nl/geometries/> {
+        ?geometry   geom:globalId               ?globalIdValue ;
+                    geom:base64Data             ?base64Data .
+    }
+
+    BIND(xsd:double(vng:gmArea(?base64Data)) AS ?area)
+
+    OPTIONAL {
+        GRAPH <https://vng.nl/geometries/> {
+            ?geometry geom:brandcompartimentArea ?oldArea .
+        }
+    }
+}
+""" .

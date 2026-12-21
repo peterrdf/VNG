@@ -247,6 +247,9 @@
 		<None Update="SeedData\SPARQL\insert-bboxes.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\insert-brandcompartimenten-area.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\insert-projections.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>

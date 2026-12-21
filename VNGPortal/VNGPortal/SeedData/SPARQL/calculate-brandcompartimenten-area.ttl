@@ -36,7 +36,7 @@ WHERE {
     	?geom       geom:globalId       		?globalIdValue ;
                     geom:base64Data     		?base64Data .
     }
+    BIND(vng:gmArea(?base64Data) AS ?area)
 }
-BIND(vng:gmArea(?base64Data) AS ?area)
 ORDER BY ?groupLabel ?function
 """ .

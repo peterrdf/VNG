@@ -478,22 +478,6 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
-                        //case "CALCULATE_AREA":
-                        //                                {
-                        //        string query = step.Parameters["query"];
-                        //        await _signalRStatus.SendQueryUpdate(taskDescriptor.GroupName, "SPARQL Query", query, "", false);
-                        //        var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
-                        //        var areaValue = await SPARQLServer.RetrieveValue(queryResult, "area", 0);
-                        //        _variables.Add(new StringVariable("calculatedArea", areaValue));
-                        //        _logger.LogInformation("Workflow step: '{StepName}' executed successfully. Calculated Area: '{CalculatedArea}'", step.Name, areaValue);
-                        //        await _signalRStatus.SendProgressUpdate(
-                        //            taskDescriptor.GroupName,
-                        //            (float)currentStep / stepsCount,
-                        //            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Calculated Area: '{areaValue}'.",
-                        //            false);
-                        //    }
-                        //    break;
-
                         default:
                             _logger.LogError("Unknown Step Type: {StepType}.", step.Type);
                             break;

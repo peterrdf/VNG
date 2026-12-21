@@ -47,7 +47,7 @@ geom:BrandcompartimentenAreaShape
             WHERE {
                 $this geom:globalId               ?globalId ;
                       geom:brandcompartimentArea  ?value .
-                FILTER(xsd:double(?value) > ###MAX_COMPARTMENT_AREA###)
+                FILTER(?value > ###MAX_COMPARTMENT_AREA###)
             }
         \"\"\" ;
         sh:message "NON_COMPLIANT: fire compartment area {?value} is larger than the maximum ###MAX_COMPARTMENT_AREA###. GlobalId=[{?globalId}]" ;

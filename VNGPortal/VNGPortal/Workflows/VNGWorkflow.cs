@@ -516,6 +516,17 @@ namespace VNGPortal.Workflows
                 else if (bblRequirement == "minimumWBDBO")
                     bblValue = "60"; // min
             }
+            else if (bblTable == "4.176")
+            {
+                if (bblRequirement == "clearWidth")
+                    bblValue = "10"; // ?
+                else if (bblRequirement == "clearHeight")
+                    bblValue = "10"; // ?
+                else if (bblRequirement == "liftDimensions")
+                    bblValue = "10"; // ?
+                else if (bblRequirement == "spacesToReach")
+                    bblValue = "10"; // ?
+            }
 
             _logger.LogInformation("Retrieved BBL Requirement: '{BBLTable}:{UseFunction}:{BBLRequirement}' = '{BBLValue}'", bblTable, useFunction, bblRequirement, bblValue);
 

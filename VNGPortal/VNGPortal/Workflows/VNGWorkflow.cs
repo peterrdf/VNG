@@ -510,12 +510,17 @@ namespace VNGPortal.Workflows
             // #bbl
             string bblValue = string.Empty;
 
-            if (bblTable == "4.49")
+            if (bblTable == "4.24")
+            {
+                if (bblRequirement == "heightDifferenceMeans")
+                    bblValue = "100";
+            }
+            else if(bblTable == "4.49")
             {
                 if (bblRequirement == "maximumCompartmentArea")
-                    bblValue = "100"; // m2
+                    bblValue = "100"; // ?
                 else if (bblRequirement == "minimumWBDBO")
-                    bblValue = "60"; // min
+                    bblValue = "60"; // ?
             }
             else if (bblTable == "4.176")
             {
@@ -526,6 +531,8 @@ namespace VNGPortal.Workflows
                 else if (bblRequirement == "liftDimensions")
                     bblValue = "10"; // ?
                 else if (bblRequirement == "spacesToReach")
+                    bblValue = "10"; // ?
+                else if (bblRequirement == "heightDifferenceMeans")
                     bblValue = "10"; // ?
             }
 

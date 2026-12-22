@@ -139,13 +139,13 @@ wf:step-19 a wf:Step ;
     wf:id 19 ;
     wf:name "BBL 4.24: Get 'Height Difference Means'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
-    wf:bblTable "4.49" ;
+    wf:bblTable "4.24" ;
     wf:bblRequirement "heightDifferenceMeans" ;
     wf:bblVariable "safety" .
 
 wf:step-20 a wf:Step ;
     wf:id 20 ;
-    wf:name "BBL 4.49: 'Height Difference Means'" ;
+    wf:name "BBL 4.179: 'Height Difference Means'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.179" ;
     wf:bblRequirement "heightDifferenceMeans" ;

@@ -15,7 +15,7 @@ shacl:BrandcompartimentenAreaShape a shacl:Shape ;
     shacl:parameters (
         [ a shacl:Parameter ;
           shacl:type "template" ;
-          shacl:name "maximumCompartmentArea" ;
+          shacl:name "max_go" ;
           shacl:value "100" ;
           shacl:regExpr "(?<compartmentArea>###MAX_COMPARTMENT_AREA###)" ;
           shacl:regExprGroup "compartmentArea" ;

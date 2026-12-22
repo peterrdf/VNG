@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 #
-# 13 — MPG, milieuprestatie {#pc-regel-13}
+# 13 — MPG, environmental performance {#pc-rule-13}
 #
 
 wf:workflow-13 a wf:Workflow ;

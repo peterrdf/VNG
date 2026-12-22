@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# 15 — Walking distance {#pc-line-15}
+#
+
 wf:workflow-15 a wf:Workflow ;
     wf:id 15 ;
     wf:name "Regel #15: Loopafstand" ;
@@ -11,6 +15,10 @@ wf:workflow-15 a wf:Workflow ;
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
         wf:step-15
     ) .
+
+#
+# Step 1 — Model and IDS check
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -104,3 +112,29 @@ wf:step-15 a wf:Step ;
     wf:id 15 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
+
+#
+# Step 2 — Bbl lookup
+#
+
+#
+# Step 3 — Zones
+#
+
+#
+# Steps 4–6 — Walking distance per area
+#
+
+#
+# Step 7 — Floor height difference within the compartment
+#
+
+#
+# Step 8 — Two exits for more than the threshold of persons
+#
+
+#
+# Step 9 — Report result and evidence
+#
+
+

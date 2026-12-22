@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 #
-# 10 — Height difference {#pc-rule-10}
+# 10 — Walking distance {#pc-line-15}
 #
 
 wf:workflow-10 a wf:Workflow ;

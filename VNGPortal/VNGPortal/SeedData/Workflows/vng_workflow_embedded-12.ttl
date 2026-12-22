@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 #
-# 12 — U-waarde {#pc-regel-12}
+# 12 — U-value {#pc-rule-12}
 #
 
 wf:workflow-12 a wf:Workflow ;

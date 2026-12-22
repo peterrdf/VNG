@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 #
-# 14 — Vluchtwegen {#pc-regel-14}
+# 14 — Escape routes {#pc-rule-14}
 #
 
 wf:workflow-14 a wf:Workflow ;

@@ -3,7 +3,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 #
-# 11 — Rc-waarde {#pc-regel-11}
+# Rc value {#pc-rule-11}
 #
 
 wf:workflow-11 a wf:Workflow ;

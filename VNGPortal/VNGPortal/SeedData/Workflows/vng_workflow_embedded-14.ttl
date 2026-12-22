@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# 14 — Vluchtwegen {#pc-regel-14}
+#
+
 wf:workflow-14 a wf:Workflow ;
     wf:id 14 ;
     wf:name "Regel #14: Vluchtwegen" ;
@@ -10,6 +14,10 @@ wf:workflow-14 a wf:Workflow ;
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10 wf:step-11 wf:step-12 wf:step-13
     ) .
+
+#
+# Step 1 — Model and IDS check
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -91,3 +99,23 @@ wf:step-13 a wf:Step ;
     wf:id 13 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
+
+#
+# Step 1 — Model and IDS check
+#
+
+#
+# Steps 3 and 4 — Spaces, compartments, modelled routes, safe places
+#
+
+#
+# Step 5 — Escape network and routes
+#
+
+#
+# Step 6 — Conditions of art. 4.65
+#
+
+#
+# Step 7 — Report result and evidence
+#

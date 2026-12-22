@@ -414,6 +414,7 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
+                        // #13 — GET_USE_FUNCTIONS {#f13}
                         case "GET_USE_FUNCTIONS":
                             {
                                 var query = string.Empty;
@@ -450,6 +451,46 @@ namespace VNGPortal.Workflows
                                         taskDescriptor.GroupName,
                                         (float)currentStep / stepsCount,
                                         $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Use Functions found.",
+                                        false);
+                                }
+                            }
+                            break;
+
+                        // #24 — GET_ZONES {#f24}
+                        case "GET_ZONES":
+                            {
+                                // #todo: implement GET_ZONES workflow step and parameter
+                                var query = string.Empty;
+                                if (SPARQLQueries.TryGetValue("get-zones-group-by-name.ttl", out var sparqlQueryPath))
+                                {
+                                    _logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
+                                    SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
+                                    query = sparqlQuery?.Query ?? string.Empty;
+                                    if (string.IsNullOrEmpty(query))
+                                    {
+                                        throw new Exception($"SPARQL query is empty for workflow step: '{step.Name}'");
+                                    }
+                                    _logger.LogInformation("SPARQL query loaded: '{Query}'", query);
+                                }
+                                await _signalRStatus.SendQueryUpdate(taskDescriptor.GroupName, "SPARQL Query", query, "", false);
+                                var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
+                                var zones = await SPARQLServer.RetrieveValues(queryResult, "zone");
+                                if ((zones != null) && (zones.Count > 0))
+                                {
+                                    _variables.Add("zones", zones);
+                                    _logger.LogInformation("Workflow step: '{StepName}' executed successfully. Zones: '{Zones}'", step.Name, string.Join(", ", zones));
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Zones: '{string.Join(", ", zones)}'.",
+                                        false);
+                                }
+                                else
+                                {
+                                    await _signalRStatus.SendProgressUpdate(
+                                        taskDescriptor.GroupName,
+                                        (float)currentStep / stepsCount,
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Zones found.",
                                         false);
                                 }
                             }

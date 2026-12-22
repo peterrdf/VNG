@@ -128,25 +128,29 @@ wf:step-17 a wf:Step ;
     wf:name "BBL 4.176: Get 'Clear Width'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.176" ;
-    wf:bblRequirement "clearWidth" .
+    wf:bblRequirement "clearWidth" ;
+    wf:bblVariable "clearWidth" .
 
 wf:step-18 a wf:Step ;
     wf:id 18 ;
     wf:name "BBL 4.176: Get 'Clear Height'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.176" ;
-    wf:bblRequirement "clearHeight" .
+    wf:bblRequirement "clearHeight" ;
+    wf:bblVariable "clearHeight" .
 
 wf:step-19 a wf:Step ;
     wf:id 19 ;
     wf:name "BBL 4.176: Get 'Lift Dimensions'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.176" ;
-    wf:bblRequirement "liftDimensions" .
+    wf:bblRequirement "liftDimensions" ;
+    wf:bblVariable "liftDimensions" .
 
 wf:step-20 a wf:Step ;
     wf:id 20 ;
     wf:name "BBL 4.176: Get 'Spaces to Reach'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.176" ;
-    wf:bblRequirement "spacesToReach" .
+    wf:bblRequirement "spacesToReach" ;
+    wf:bblVariable "spacesToReach" .

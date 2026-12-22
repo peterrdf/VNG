@@ -18,7 +18,7 @@ shacl:ParseFireRatingShape a shacl:Shape ;
     shacl:parameters (
         [ a shacl:Parameter ;
           shacl:type "template" ;
-          shacl:name "minimumWBDBO" ;
+          shacl:name "required" ;
           shacl:value "60" ;
           shacl:regExpr "(?<fireRating>###MIN_FIRE_RATING###)" ;
           shacl:regExprGroup "fireRating" ;

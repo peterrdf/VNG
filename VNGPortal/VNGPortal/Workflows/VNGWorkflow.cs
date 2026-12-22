@@ -466,8 +466,9 @@ namespace VNGPortal.Workflows
 
                                 string bblTable = step.Parameters["bblTable"];
                                 string bblRequirement = step.Parameters["bblRequirement"];
+                                string bblVariable = step.Parameters["bblVariable"];
                                 string bblValue = await GetBBLRequirement(bblTable, mainUseFunction, bblRequirement);
-                                _variables.Add(bblRequirement, bblValue);
+                                _variables.Add(bblVariable, bblValue);
                                 _logger.LogInformation("Workflow step: '{StepName}' executed successfully. BBL Requirement: '{BBLTable}:{BBLRequirement}' = '{BBLValue}'", step.Name, bblTable, bblRequirement, bblValue);
 
                                 await _signalRStatus.SendProgressUpdate(

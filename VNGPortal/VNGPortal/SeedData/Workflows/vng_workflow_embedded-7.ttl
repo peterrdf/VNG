@@ -128,14 +128,16 @@ wf:step-17 a wf:Step ;
     wf:name "BBL 4.49: Get 'Maximum Compartment Area'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.49" ;
-    wf:bblRequirement "maximumCompartmentArea" .
+    wf:bblRequirement "maximumCompartmentArea" ;
+    wf:bblVariable "maximumCompartmentArea" .
 
 wf:step-18 a wf:Step ;
     wf:id 18 ;
     wf:name "BBL 4.49: Get 'Minimum WBDBO'" ;
     wf:type "GET_BBL_REQUIREMENT" ;
     wf:bblTable "4.49" ;
-    wf:bblRequirement "minimumWBDBO" .
+    wf:bblRequirement "minimumWBDBO" ;
+    wf:bblVariable "minimumWBDBO" .
 
 #
 # Step 4 —  Every use-function area inside a compartment

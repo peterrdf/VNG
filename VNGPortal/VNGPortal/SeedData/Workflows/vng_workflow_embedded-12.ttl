@@ -2,13 +2,22 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# 12 — U-waarde {#pc-regel-12}
+#
+
 wf:workflow-12 a wf:Workflow ;
     wf:id 12 ;
     wf:name "Regel #12: U-waarde" ;
     wf:steps (
         wf:step-0 wf:step-1 wf:step-2 wf:step-3 wf:step-4
-        wf:step-5 wf:step-6 wf:step-7 wf:step-8
+        wf:step-5 wf:step-6 wf:step-7 wf:step-8 wf:step-9
+        wf:step-10 wf:step-11
     ) .
+
+#
+# Step 1 — Model and IDS check
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -60,3 +69,48 @@ wf:step-8 a wf:Step ;
     wf:id 8 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
+
+#
+# Step 2 — Bbl lookup
+#
+
+wf:step-9 a wf:Step ;
+    wf:id 9 ;
+    wf:name "Get 'Use Functions'" ;
+    wf:type "GET_USE_FUNCTIONS" .
+
+wf:step-10 a wf:Step ;
+    wf:id 10 ;
+    wf:name "BBL 4.148B: Get 'Average U'" ;
+    wf:type "GET_BBL_REQUIREMENT" ;
+    wf:bblTable "4.148B" ;
+    wf:bblRequirement "averageU" ;
+    wf:bblVariable "max_average" .
+
+wf:step-11 a wf:Step ;
+    wf:id 11 ;
+    wf:name "BBL 4.148B: 'Maximum U'" ;
+    wf:type "GET_BBL_REQUIREMENT" ;
+    wf:bblTable "4.148B" ;
+    wf:bblRequirement "maximumU" ;
+    wf:bblVariable "max_single" .
+
+#
+# Step 3 — Openings in the external vertical separations of heated areas
+#
+
+#
+# Steps 4 and 5 — Area and U-value per element
+#
+
+#
+# Step 6 — Area-weighted average
+#
+
+#
+# Step 7 — Average
+#
+
+#
+# Step 8 — Report result and evidence
+#

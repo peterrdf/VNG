@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# 16 — Flight width {#pc-line-16}
+#
+
 wf:workflow-16 a wf:Workflow ;
     wf:id 16 ;
     wf:name "Regel #16: Vluchtbreedte" ;
@@ -10,6 +14,10 @@ wf:workflow-16 a wf:Workflow ;
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
     ) .
+
+#
+# Step 1 — Model and IDS check
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -97,3 +105,27 @@ wf:step-14 a wf:Step ;
     wf:id 14 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
+
+#
+# Step 2 — Bbl lookup
+#
+
+#
+# Step 3 — Escape routes from every residential and bed area
+#
+
+#
+# Step 4 — Free passage on every route
+#
+
+#
+# Step 5 — Floor area of residential areas reached via a stair
+#
+
+#
+# Steps 6 and 7 — Flow capacity per route
+#
+
+#
+# Step 8 — Report result and evidence
+#

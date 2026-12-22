@@ -496,6 +496,7 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
+                        // F29 — GET_BBL_REQUIREMENT {#f29}
                         case "GET_BBL_REQUIREMENT":
                             {
                                 if (!_variables.TryGetValue("mainUseFunction", out var mainUseFunctionObj) || (mainUseFunctionObj is not string))

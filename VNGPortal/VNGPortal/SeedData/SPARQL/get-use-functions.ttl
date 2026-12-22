@@ -2,7 +2,7 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# GET_USE_FUNCTIONS (Gebruiksfunctie)
+# F13 — GET_USE_FUNCTIONS {#f13}
 sp:GetUseFunctions a sp:Query ;
     sp:id "GetUseFunctions" ;
     sp:query """

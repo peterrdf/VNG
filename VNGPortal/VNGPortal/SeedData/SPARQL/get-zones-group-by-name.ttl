@@ -2,7 +2,7 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# GET_ZONES
+# F24 — GET_ZONES {#f24}
 sp:GetZonesGroupByNameTemplate a sp:Query ;
     sp:id "GetZonesGroupByNameTemplate" ;
     sp:parameters (

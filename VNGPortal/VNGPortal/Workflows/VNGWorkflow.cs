@@ -417,7 +417,7 @@ namespace VNGPortal.Workflows
                         case "GET_USE_FUNCTIONS":
                             {
                                 var query = string.Empty;
-                                if (SPARQLQueries.TryGetValue("select-functions-group-by-gebruiksfunctie.ttl", out var sparqlQueryPath))
+                                if (SPARQLQueries.TryGetValue("get-use-functions-group-by-name.ttl", out var sparqlQueryPath))
                                 {
                                     _logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                                     SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);

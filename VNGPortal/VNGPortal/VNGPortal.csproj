@@ -283,10 +283,10 @@
 		<None Update="SeedData\SPARQL\select-brandcompartimenten-geometry.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SPARQL\select-functions-gebruiksfunctie.ttl">
+		<None Update="SeedData\SPARQL\get-use-functions.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SPARQL\select-functions-group-by-gebruiksfunctie.ttl">
+		<None Update="SeedData\SPARQL\get-use-functions-group-by-name.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\select-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">

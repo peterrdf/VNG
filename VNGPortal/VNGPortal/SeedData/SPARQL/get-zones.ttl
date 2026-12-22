@@ -1,0 +1,41 @@
+@prefix sp:  <https://vng.nl/sparql/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# GET_ZONES
+sp:GetZonesTemplate a sp:Query ;
+    sp:id "GetZonesTemplate" ;
+    sp:parameters (
+        [ a sp:Parameter ;
+          sp:type "template" ;
+          sp:regExpr "Zone=\\[(?<zone>[^\\]]+)\\]" ;
+          sp:regExprGroup "zone" ;
+          sp:target "###ZONE###" ]
+    ) ;
+    sp:query """
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
+PREFIX express: <https://w3id.org/express#>
+
+SELECT ?groupType ?groupLabel ?child ?function ?globalIdValue
+WHERE {
+    # Children of the requested groups/zones
+    VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
+
+    ?group          rdf:type                    ?groupType ;
+                    ifc:name_IfcRoot            ?groupNameNode .
+    ?groupNameNode  express:hasString           ?groupLabel .
+    FILTER CONTAINS(LCASE(STR(?groupLabel)), LCASE("###ZONE###"))
+
+    ?rel            rdf:type                    ifc:IfcRelAssignsToGroup ;
+                    ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
+                    ifc:relatedObjects_IfcRelAssigns ?child .
+
+    # Function, e.g. "Kantoorfunctie Unit 0.1"
+    ?child          ifc:longName_IfcSpatialElement ?functionNode .
+    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
+    ?globalIdNode   express:hasString           ?globalIdValue .
+    ?functionNode   express:hasString           ?function .
+}
+ORDER BY ?function
+""" .

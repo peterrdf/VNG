@@ -2,9 +2,9 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# GET_USE_FUNCTIONS
-sp:SelectFunctions-Gebruiksfunctie a sp:Query ;
-    sp:id "SelectFunctions-Gebruiksfunctie" ;
+# GET_USE_FUNCTIONS (Gebruiksfunctie)
+sp:GetUseFunctions a sp:Query ;
+    sp:id "GetUseFunctions" ;
     sp:query """
 PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>

@@ -241,6 +241,12 @@
 		<None Update="SeedData\SHACL\XML\ValidateTopologicalRelations.xml">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\get-zones.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SPARQL\get-zones-group-by-name.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\insert-areas.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>

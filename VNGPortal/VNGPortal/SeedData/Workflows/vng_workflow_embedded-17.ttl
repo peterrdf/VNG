@@ -2,6 +2,10 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+#
+# Daylight {#pc-rule-17}
+#
+
 wf:workflow-17 a wf:Workflow ;
     wf:id 17 ;
     wf:name "Regel #17: Daglicht" ;
@@ -11,6 +15,10 @@ wf:workflow-17 a wf:Workflow ;
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
         wf:step-15 wf:step-16 wf:step-17
     ) .
+
+#
+# Step 1 — Model and IDS check & Step 2 — Georeferencing
+#
 
 wf:step-0 a wf:Step ;
     wf:id 0 ;
@@ -116,3 +124,23 @@ wf:step-17 a wf:Step ;
     wf:id 17 ;
     wf:name "Create SPARQL dataset" ;
     wf:type "CREATE-SPARQL-DATASET" .
+
+#
+# Step 3 — Bbl lookup
+#
+
+#
+# Step 6 — Surroundings
+#
+
+#
+# Steps 4, 5 and 7 — Per residential space
+#
+
+#
+# Step 8 — Per residential area: share of the floor area
+#
+
+#
+# Step 9 — Report result and evidence
+#

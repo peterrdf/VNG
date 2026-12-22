@@ -535,6 +535,13 @@ namespace VNGPortal.Workflows
                 else if (bblRequirement == "heightDifferenceMeans")
                     bblValue = "10"; // ?
             }
+            else if (bblTable == "4.148B")
+            {
+                if (bblRequirement == "averageU")
+                    bblValue = "10"; // ?
+                else if (bblRequirement == "maximumU")
+                    bblValue = "10"; // ?
+            }
 
             _logger.LogInformation("Retrieved BBL Requirement: '{BBLTable}:{UseFunction}:{BBLRequirement}' = '{BBLValue}'", bblTable, useFunction, bblRequirement, bblValue);
 

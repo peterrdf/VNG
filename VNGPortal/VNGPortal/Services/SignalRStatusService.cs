@@ -11,7 +11,7 @@ namespace VNGPortal.Services
 {
     public record TaskDescriptor(
         string TaskId,
-        string GroupName,
+        string SignalRGroupName,
         string WorkflowId,
         string Model,
         string Status = "Pending",
@@ -38,19 +38,19 @@ namespace VNGPortal.Services
 
     public interface ISignalRStatusService
     {
-        Task AddTask(string taskId, string groupName, string workflow, string model, string status);
+        Task AddTask(string taskId, string signalRGroupName, string workflow, string model, string status);
         Task UpdateTask(string taskId, string status);
         Task CompleteTask(string taskId, string error);
         Task RemoveTask(string taskId);
         Task<ICollection<TaskDescriptor>> GetTasks();
         Task<TaskDescriptor?> GetTask(string taskId);
         Task<IList<TaskDescriptor>> GetRunningTasks();
-        Task<int> GetActiveConnectionsCount(string groupName);
-        Task SendStatusUpdate(string groupName, string message);
-        Task SendStatusUpdate(string groupName, string message, object data);
-        Task SendProgressUpdate(string groupName, float progress, string message, bool error);
-        Task SendQueryUpdate(string groupName, string type, string query, string result, bool error);
-        Task Send3DViewUpdate(string groupName, _3DViewUpdate viewUpdate);
+        Task<int> GetActiveConnectionsCount(string signalRGroupName);
+        Task SendStatusUpdate(string signalRGroupName, string message);
+        Task SendStatusUpdate(string signalRGroupName, string message, object data);
+        Task SendProgressUpdate(string signalRGroupName, float progress, string message, bool error);
+        Task SendQueryUpdate(string signalRGroupName, string type, string query, string result, bool error);
+        Task Send3DViewUpdate(string signalRGroupName, _3DViewUpdate viewUpdate);
     }
 
     public class SignalRStatusService : ISignalRStatusService
@@ -88,16 +88,16 @@ namespace VNGPortal.Services
             _ = Task.Run(async () => await ExecuteTask());
         }
 
-        public async Task AddTask(string taskId, string groupName, string workflow, string model, string status)
+        public async Task AddTask(string taskId, string signalRGroupName, string workflow, string model, string status)
         {
             if (string.IsNullOrEmpty(taskId))
             {
                 throw new ArgumentException("TaskId cannot be null or empty.");
             }
 
-            if (string.IsNullOrEmpty(groupName))
+            if (string.IsNullOrEmpty(signalRGroupName))
             {
-                throw new ArgumentException("groupName cannot be null or empty.");
+                throw new ArgumentException("signalRGroupName cannot be null or empty.");
             }
 
             if (string.IsNullOrEmpty(model))
@@ -110,7 +110,7 @@ namespace VNGPortal.Services
                 throw new ArgumentException("Status cannot be null or empty.");
             }
 
-            var newTask = new TaskDescriptor(taskId, groupName, workflow, model, status, LastUpdated: DateTime.UtcNow);
+            var newTask = new TaskDescriptor(taskId, signalRGroupName, workflow, model, status, LastUpdated: DateTime.UtcNow);
             if (!_tasks.TryAdd(taskId, newTask))
             {
                 throw new InvalidOperationException($"Task with ID '{taskId}' already exists.");
@@ -237,7 +237,7 @@ namespace VNGPortal.Services
                     tasks = _tasks
                 }, Newtonsoft.Json.Formatting.Indented);
 
-                await SendStatusUpdate(taskDescriptor.GroupName, statusJSON);
+                await SendStatusUpdate(taskDescriptor.SignalRGroupName, statusJSON);
             }
         }
 
@@ -266,54 +266,54 @@ namespace VNGPortal.Services
             return Task.FromResult<IList<TaskDescriptor>>(runningTasks);
         }
 
-        public async Task<int> GetActiveConnectionsCount(string groupName)
+        public async Task<int> GetActiveConnectionsCount(string signalRGroupName)
         {
-            var connections = await _connectionState.GetConnectionsInGroup(groupName);
+            var connections = await _connectionState.GetConnectionsInGroup(signalRGroupName);
             return connections.Count();
         }
 
-        public async Task SendStatusUpdate(string groupName, string message)
+        public async Task SendStatusUpdate(string signalRGroupName, string message)
         {
-            var connections = await _connectionState.GetConnectionsInGroup(groupName);
+            var connections = await _connectionState.GetConnectionsInGroup(signalRGroupName);
             if (connections.Any())
             {
-                await _hubContext.Clients.Group(groupName).SendAsync("ReceiveStatusUpdate", message);
+                await _hubContext.Clients.Group(signalRGroupName).SendAsync("ReceiveStatusUpdate", message);
             }
         }
 
-        public async Task SendStatusUpdate(string groupName, string message, object data)
+        public async Task SendStatusUpdate(string signalRGroupName, string message, object data)
         {
-            var connections = await _connectionState.GetConnectionsInGroup(groupName);
+            var connections = await _connectionState.GetConnectionsInGroup(signalRGroupName);
             if (connections.Any())
             {
-                await _hubContext.Clients.Group(groupName).SendAsync("ReceiveStatusUpdate", message, data);
+                await _hubContext.Clients.Group(signalRGroupName).SendAsync("ReceiveStatusUpdate", message, data);
             }
         }
 
-        public async Task SendProgressUpdate(string groupName, float progress, string message, bool error)
+        public async Task SendProgressUpdate(string signalRGroupName, float progress, string message, bool error)
         {
-            var connections = await _connectionState.GetConnectionsInGroup(groupName);
+            var connections = await _connectionState.GetConnectionsInGroup(signalRGroupName);
             if (connections.Any())
             {
-                await _hubContext.Clients.Group(groupName).SendAsync("ReceiveProgressUpdate", new { progress, message, error });
+                await _hubContext.Clients.Group(signalRGroupName).SendAsync("ReceiveProgressUpdate", new { progress, message, error });
             }
         }
 
-        public async Task SendQueryUpdate(string groupName, string type, string query, string result, bool error)
+        public async Task SendQueryUpdate(string signalRGroupName, string type, string query, string result, bool error)
         {
-            var connections = await _connectionState.GetConnectionsInGroup(groupName);
+            var connections = await _connectionState.GetConnectionsInGroup(signalRGroupName);
             if (connections.Any())
             {
-                await _hubContext.Clients.Group(groupName).SendAsync("ReceiveQueryUpdate", new { type, query, result, error });
+                await _hubContext.Clients.Group(signalRGroupName).SendAsync("ReceiveQueryUpdate", new { type, query, result, error });
             }
         }
 
-        public async Task Send3DViewUpdate(string groupName, _3DViewUpdate viewUpdate)
+        public async Task Send3DViewUpdate(string signalRGroupName, _3DViewUpdate viewUpdate)
         {
-            var connections = _connectionState.GetConnectionsInGroup(groupName).Result;
+            var connections = _connectionState.GetConnectionsInGroup(signalRGroupName).Result;
             if (connections.Any())
             {
-                await _hubContext.Clients.Group(groupName).SendAsync("Receive3DViewUpdate", 
+                await _hubContext.Clients.Group(signalRGroupName).SendAsync("Receive3DViewUpdate", 
                     new { 
                         viewUpdate.Title, viewUpdate.WorkflowId, viewUpdate.Model, viewUpdate.Error,
                         viewUpdate.ZoomToX1, 
@@ -339,7 +339,7 @@ namespace VNGPortal.Services
                 taskDescriptorUpdate = taskDescriptor,
             }, Newtonsoft.Json.Formatting.Indented);
 
-            await SendStatusUpdate(taskDescriptor.GroupName, statusJSON);
+            await SendStatusUpdate(taskDescriptor.SignalRGroupName, statusJSON);
         }
 
         private void LoadTasks()
@@ -376,7 +376,7 @@ namespace VNGPortal.Services
                     _tasks.TryAdd(id, new TaskDescriptor
                     {
                         TaskId = id,
-                        GroupName = xmlDoc.SelectSingleNode("//TaskDescriptor/GroupName")?.InnerText ?? "Unknown",
+                        SignalRGroupName = xmlDoc.SelectSingleNode("//TaskDescriptor/GroupName")?.InnerText ?? "Unknown",
                         Model = xmlDoc.SelectSingleNode("//TaskDescriptor/Model")?.InnerText ?? "Unknown",
                         Status = xmlDoc.SelectSingleNode("//TaskDescriptor/Status")?.InnerText ?? "Pending",
                         Error = xmlDoc.SelectSingleNode("//TaskDescriptor/Error")?.InnerText ?? "",

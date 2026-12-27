@@ -16,7 +16,7 @@ public class IndexModel : PageModel
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<IndexModel> _logger;
-    private readonly ISignalRStatusService _signalRStatus;
+    private readonly ISignalRStatusService _signalRStatusService;
 
     [BindProperty]
     public IFormFile? IfcFile { get; set; }
@@ -28,11 +28,11 @@ public class IndexModel : PageModel
 
     public SortedDictionary<int, Workflow> Workflows { get; private set; } = new SortedDictionary<int, Workflow>();
 
-    public IndexModel(IConfiguration configuration, ILogger<IndexModel> logger, ISignalRStatusService signalRStatus)
+    public IndexModel(IConfiguration configuration, ILogger<IndexModel> logger, ISignalRStatusService signalRStatusService)
     {
         _configuration = configuration;
         _logger = logger;
-        _signalRStatus = signalRStatus;
+        _signalRStatusService = signalRStatusService;
     }
 
     public void OnGet()
@@ -95,7 +95,7 @@ public class IndexModel : PageModel
             return new JsonResult(new { taskId = (string?)null, error = Message });
         }
 
-        await _signalRStatus.AddTask(modelId, modelId, SelectedWorkflowId, Path.GetFileName(IfcFile.FileName), "Pending");
+        await _signalRStatusService.AddTask(modelId, modelId, SelectedWorkflowId, Path.GetFileName(IfcFile.FileName), "Pending");
 
         return new JsonResult(new { taskId = (string?)modelId, error = (string?)null });
     }

@@ -4,24 +4,24 @@ using VNGPortal.Services;
 
 namespace VNGPortal.Workflows
 {
-    public abstract class _Workflow
+    public abstract class WorkflowBase
     {
         #region Fields
-        protected readonly ILogger _logger;
-        protected readonly IConfiguration _configuration;
-        protected readonly ISignalRStatusService _signalRStatus;
-        protected readonly string _groupName;
-        protected readonly Workflow _workflow;
-        protected readonly Dictionary<string, object> _variables = new();
+        private readonly Workflow _workflow;
+        private readonly Dictionary<string, object> _variables = new();
+        private readonly IConfiguration _configuration;
+        private readonly ILogger _logger;        
+        private readonly ISignalRStatusService _signalRStatusService;
+        private readonly string _signalRGroupName;        
         #endregion // Fields
 
         #region Methods
-        public _Workflow(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatus, string groupName, Workflow workflow)
+        public WorkflowBase(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatusService, string signalRGroupName, Workflow workflow)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _signalRStatus = signalRStatus ?? throw new ArgumentNullException(nameof(signalRStatus));
-            _groupName = groupName ?? throw new ArgumentNullException(nameof(groupName));
+            _signalRStatusService = signalRStatusService ?? throw new ArgumentNullException(nameof(signalRStatusService));
+            _signalRGroupName = signalRGroupName ?? throw new ArgumentNullException(nameof(signalRGroupName));
             _workflow = workflow ?? throw new ArgumentNullException(nameof(workflow));
         }
 
@@ -113,6 +113,12 @@ namespace VNGPortal.Workflows
         #region Properties
         public abstract string Name { get; }
         public abstract string Description { get; }
+        public Workflow Workflow => _workflow;
+        public Dictionary<string, object> Variables => _variables;
+        public IConfiguration Configuration => _configuration;
+        public ILogger Logger => _logger;
+        public ISignalRStatusService SignalRStatusService => _signalRStatusService;
+        public abstract SPARQL.Server? SPARQLServer { get; protected set; }
         #endregion // Properties
     }
 }

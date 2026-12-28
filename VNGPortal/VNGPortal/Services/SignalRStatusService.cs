@@ -443,7 +443,7 @@ namespace VNGPortal.Services
                 }
 
                 await UpdateTask(taskDescriptor.TaskId, "Running");
-                var workflow = new VNGWorkflow(_configuration, _logger, this, taskDescriptor.TaskId, workflows[taskDescriptor.WorkflowId]);
+                var workflow = new VNGWorkflowImpl(_configuration, _logger, this, taskDescriptor.TaskId, workflows[taskDescriptor.WorkflowId]);
                 if (await workflow.ExecuteAsync(taskDescriptor))
                 {
                     await CompleteTask(taskDescriptor.TaskId, "");
@@ -451,14 +451,14 @@ namespace VNGPortal.Services
                 }
 
                 //#todo
-                //_Workflow.SaveModelXml(openMVG_openMVS.NAME, taskDescriptor.TaskId, taskDescriptor.Model, modelsDir);
+                //workflow.SaveModelXml(openMVG_openMVS.NAME, taskDescriptor.TaskId, taskDescriptor.Model, modelsDir);
                 _logger.LogError("Internal error.");
                 await CompleteTask(taskDescriptor.TaskId, "Internal error.");
             }
             catch (Exception ex)
             {
                 //#todo
-                //_Workflow.SaveModelXml(openMVG_openMVS.NAME, taskDescriptor.TaskId, taskDescriptor.Model, modelsDir);
+                //workflow.SaveModelXml(openMVG_openMVS.NAME, taskDescriptor.TaskId, taskDescriptor.Model, modelsDir);
                 _logger.LogError(ex, "Running task failed.");
                 await CompleteTask(taskDescriptor.TaskId, ex.Message);
                 return;

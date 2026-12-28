@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
-using VNGPortal.Compliance.Bbl;
 using VNGPortal.Services;
 
 namespace VNGPortal
@@ -156,8 +155,6 @@ namespace VNGPortal
             });
             builder.Services.AddSingleton<IConnectionStateService, ConnectionStateService>();
             builder.Services.AddSingleton<ISignalRStatusService, SignalRStatusService>();
-            builder.Services.AddSingleton<IBblTableProvider, JsonBblTableProvider>();
-            builder.Services.AddScoped<IBblRequirementService, BblRequirementService>();
 
             builder.Services.AddHttpContextAccessor();
 

@@ -1,26 +1,16 @@
-﻿using AngleSharp.Dom;
-using Lucene.Net.Search;
-using Microsoft.Extensions.Logging;
-using RDF;
-using System;
-using System.Linq;
+﻿using RDF;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
-using VDS.RDF.Query;
-using VNGPortal.Compliance.Bbl;
 using VNGPortal.IFC2RDF;
-using VNGPortal.Pages;
 using VNGPortal.Services;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace VNGPortal.Workflows
 {
-    public class VNGWorkflow : WorkflowBase
+    public class VNGWorkflowImpl : VNGWorkflowBase
     {
         #region Methods
-        public VNGWorkflow(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatusService, string signalRGroupName, Workflow workflow)
+        public VNGWorkflowImpl(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatusService, string signalRGroupName, Workflow workflow)
             : base(configuration, logger, signalRStatusService, signalRGroupName, workflow)
         {
         }
@@ -54,8 +44,8 @@ namespace VNGPortal.Workflows
             //
 
             WorkflowStorage workflowStorage = new WorkflowStorage(Configuration, Logger);
-            SPARQLQueries = workflowStorage.LoadSPARQLs();
-            var shaclShapes = workflowStorage.LoadSHACLs();
+            SPARQLs = workflowStorage.LoadSPARQLs();
+            SHACLs = workflowStorage.LoadSHACLs();
 
             for (int i = 0; Workflow.Steps != null && i < Workflow.Steps.Count; i++)
             {
@@ -178,7 +168,7 @@ namespace VNGPortal.Workflows
                                     if (step.Parameters.ContainsKey("queryUri"))
                                     {
                                         string queryUri = step.Parameters["queryUri"];
-                                        if (!string.IsNullOrEmpty(queryUri) && SPARQLQueries.TryGetValue(queryUri, out var sparqlQueryPath))
+                                        if (!string.IsNullOrEmpty(queryUri) && SPARQLs.TryGetValue(queryUri, out var sparqlQueryPath))
                                         {
                                             Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                                             SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
@@ -326,7 +316,7 @@ namespace VNGPortal.Workflows
                                 if (step.Parameters.ContainsKey("shaclValidationRef"))
                                 {
                                     var shaclValidationRef = step.Parameters["shaclValidationRef"];
-                                    if (!string.IsNullOrEmpty(shaclValidationRef) && shaclShapes.TryGetValue(shaclValidationRef, out var shaclValidationPath))
+                                    if (!string.IsNullOrEmpty(shaclValidationRef) && SHACLs.TryGetValue(shaclValidationRef, out var shaclValidationPath))
                                     {
                                         Logger.LogInformation("Loading SHACL validation from file: '{SHACLValidationPath}'", shaclValidationPath);
 
@@ -418,7 +408,7 @@ namespace VNGPortal.Workflows
                         case "GET_USE_FUNCTIONS":
                             {
                                 var query = string.Empty;
-                                if (SPARQLQueries.TryGetValue("get-use-functions-group-by-name.ttl", out var sparqlQueryPath))
+                                if (SPARQLs.TryGetValue("get-use-functions-group-by-name.ttl", out var sparqlQueryPath))
                                 {
                                     Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                                     SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
@@ -461,7 +451,7 @@ namespace VNGPortal.Workflows
                             {
                                 // #todo: implement GET_ZONES workflow step and parameter
                                 var query = string.Empty;
-                                if (SPARQLQueries.TryGetValue("get-zones-group-by-name.ttl", out var sparqlQueryPath))
+                                if (SPARQLs.TryGetValue("get-zones-group-by-name.ttl", out var sparqlQueryPath))
                                 {
                                     Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                                     SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
@@ -1015,14 +1005,13 @@ namespace VNGPortal.Workflows
         #endregion
 
         #region Properties
-        // _Workflow Properties
+        // VNGWorkflowBase Properties
         public override string Name => "VNG";
         public override string Description => "VNG Workflow";
         public override SPARQL.Server? SPARQLServer { get; protected set; } = null;
 
-        private TaskDescriptor? TaskDescriptor { get; set; } = null;        
-        private string DatasetName { get; set; } = string.Empty;
-        private IDictionary<string, string> SPARQLQueries { get; set; } = new Dictionary<string, string>();
+        // Additional Properties
+        private TaskDescriptor? TaskDescriptor { get; set; } = null;                
         private string ModelDir { get; set; } = string.Empty;
         #endregion
 

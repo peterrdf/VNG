@@ -4,7 +4,7 @@ using VNGPortal.Services;
 
 namespace VNGPortal.Workflows
 {
-    public abstract class WorkflowBase
+    public abstract class VNGWorkflowBase
     {
         #region Fields
         private readonly Workflow _workflow;
@@ -16,7 +16,7 @@ namespace VNGPortal.Workflows
         #endregion // Fields
 
         #region Methods
-        public WorkflowBase(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatusService, string signalRGroupName, Workflow workflow)
+        public VNGWorkflowBase(IConfiguration configuration, ILogger logger, ISignalRStatusService signalRStatusService, string signalRGroupName, Workflow workflow)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
@@ -113,7 +113,10 @@ namespace VNGPortal.Workflows
         #region Properties
         public abstract string Name { get; }
         public abstract string Description { get; }
+        public string DatasetName { get; set; } = string.Empty;
         public Workflow Workflow => _workflow;
+        public IDictionary<string, string> SPARQLs { get; set; } = new Dictionary<string, string>();
+        public IDictionary<string, string> SHACLs { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, object> Variables => _variables;
         public IConfiguration Configuration => _configuration;
         public ILogger Logger => _logger;

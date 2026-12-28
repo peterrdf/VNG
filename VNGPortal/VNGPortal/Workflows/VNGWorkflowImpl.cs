@@ -1,7 +1,9 @@
-﻿using RDF;
+﻿using Lucene.Net.Search;
+using RDF;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using VNGPortal.Functions;
 using VNGPortal.IFC2RDF;
 using VNGPortal.Services;
 
@@ -407,41 +409,37 @@ namespace VNGPortal.Workflows
                         // #13 — GET_USE_FUNCTIONS {#f13}
                         case "GET_USE_FUNCTIONS":
                             {
-                                var query = string.Empty;
-                                if (SPARQLs.TryGetValue("get-use-functions-group-by-name.ttl", out var sparqlQueryPath))
+                                var function = new GetUseFunctions(this);
+                                var result = await function.RunAsync<UseFunctions>();
+                                if (result is FunctionResult<UseFunctions> functionResult)
                                 {
-                                    Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
-                                    SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
-                                    query = sparqlQuery?.Query ?? string.Empty;
-                                    if (string.IsNullOrEmpty(query))
+                                    if (!string.IsNullOrEmpty(function.Query))
                                     {
-                                        throw new Exception($"SPARQL query is empty for workflow step: '{step.Name}'");
+                                        await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", function.Query, "", false);
                                     }
-                                    Logger.LogInformation("SPARQL query loaded: '{Query}'", query);
-                                }
 
-                                await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", query, "", false);
-                                var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
-                                var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
-                                if ((useFunctions != null) && (useFunctions.Count > 0))
-                                {
-                                    Variables.Add("useFunctions", useFunctions);
-                                    Variables.Add("mainUseFunction", useFunctions[0]);
-
-                                    Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Use Functions: '{UseFunctions}'", step.Name, string.Join(", ", useFunctions));
-                                    await SignalRStatusService.SendProgressUpdate(
-                                        taskDescriptor.SignalRGroupName,
-                                        (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", useFunctions)}'.",
-                                        false);
+                                    if (functionResult.Status == FunctionStatus.Ok && functionResult.Value != null)
+                                    {
+                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Use Functions: '{UseFunctions}'", step.Name, string.Join(", ", functionResult.Value.Functions));
+                                        await SignalRStatusService.SendProgressUpdate(
+                                            taskDescriptor.SignalRGroupName,
+                                            (float)currentStep / stepsCount,
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
+                                            false);
+                                    }
+                                    else
+                                    {
+                                        Logger.LogWarning("Workflow step: '{StepName}' executed with status: '{Status}'. Reason: '{Reason}'", step.Name, functionResult.Status, functionResult.Reason);
+                                        await SignalRStatusService.SendProgressUpdate(
+                                            taskDescriptor.SignalRGroupName,
+                                            (float)currentStep / stepsCount,
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed with status: '{functionResult.Status}'. Reason: '{functionResult.Reason}'.",
+                                            false);
+                                    }
                                 }
                                 else
                                 {
-                                    await SignalRStatusService.SendProgressUpdate(
-                                        taskDescriptor.SignalRGroupName,
-                                        (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Use Functions found.",
-                                        false);
+                                    throw new Exception($"Unexpected result type from GetUseFunctions.RunAsync(): {result?.GetType().Name}");
                                 }
                             }
                             break;
@@ -489,17 +487,21 @@ namespace VNGPortal.Workflows
                         // F29 — GET_BBL_REQUIREMENT {#f29}
                         case "GET_BBL_REQUIREMENT":
                             {
-                                if (!Variables.TryGetValue("mainUseFunction", out var mainUseFunctionObj) || (mainUseFunctionObj is not string))
+                                if (!Variables.TryGetValue("mainUseFunction", out var mainUseFunctionObj) || (mainUseFunctionObj is not MainUseFunction))
                                 {
                                     throw new Exception($"Workflow step: '{step.Name}' requires 'mainUseFunction' variable to be set. Please ensure that the 'GET_USE_FUNCTIONS' step is executed before this step.");
                                 }
 
-                                var mainUseFunction = mainUseFunctionObj as string ?? string.Empty;
+                                var mainUseFunctionRec = mainUseFunctionObj as MainUseFunction;
+                                if (mainUseFunctionRec == null || string.IsNullOrEmpty(mainUseFunctionRec.Function))
+                                {
+                                    throw new Exception($"Workflow step: '{step.Name}' requires 'mainUseFunction' variable to be set with a valid function. Please ensure that the 'GET_USE_FUNCTIONS' step is executed before this step.");
+                                }
 
                                 string bblTable = step.Parameters["bblTable"];
                                 string bblRequirement = step.Parameters["bblRequirement"];
                                 string bblVariable = step.Parameters["bblVariable"];
-                                string bblValue = await GetBBLRequirement(bblTable, mainUseFunction, bblRequirement);
+                                string bblValue = await GetBBLRequirement(bblTable, mainUseFunctionRec.Function, bblRequirement);
                                 Variables.Add(bblVariable, bblValue);
                                 Logger.LogInformation("Workflow step: '{StepName}' executed successfully. BBL Requirement: '{BBLTable}:{BBLRequirement}' = '{BBLValue}'", step.Name, bblTable, bblRequirement, bblValue);
 

@@ -232,9 +232,6 @@
 		<None Update="SeedData\SHACL\ValidateTopologicalRelations-Gebruiksfunctie-Brandcompartimenten.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SHACL\ValidateTopologicalRelations-UsageFunction-FireCompartments.ttl">
-		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
 		<None Update="SeedData\SHACL\ValidateTopologicalRelations.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -293,9 +290,6 @@
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-topology-violations-gebruiksfunctie-brandcompartimenten.ttl">
-		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="SeedData\SPARQL\retrieve-topology-violations-usagefunction-firecompartments.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-fire-rating-violations.ttl">

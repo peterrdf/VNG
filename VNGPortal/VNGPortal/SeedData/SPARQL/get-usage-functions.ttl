@@ -3,8 +3,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 # F13 — GET_USE_FUNCTIONS {#f13}
-sp:GetUsageFunctions a sp:Query ;
-    sp:id "GetUsageFunctions" ;
+sp:GetUseFunctions a sp:Query ;
+    sp:id "GetUseFunctions" ;
     sp:query """
 PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>

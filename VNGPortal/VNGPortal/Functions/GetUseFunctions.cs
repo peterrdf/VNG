@@ -4,12 +4,12 @@ using VNGPortal.Workflows;
 
 namespace VNGPortal.Functions
 {
-    public record UsageFunctions(IList<string> Functions);
-    public record MainUsageFunction(string Function);
+    public record UseFunctions(IList<string> Functions);
+    public record MainUseFunction(string Function);
 
-    public class GetUsageFunctions : SPARQLFunction
+    public class GetUseFunctions : SPARQLFunction
     {
-        public GetUsageFunctions(VNGWorkflowBase workflow)
+        public GetUseFunctions(VNGWorkflowBase workflow)
             : base(workflow)
         {
         }
@@ -18,7 +18,7 @@ namespace VNGPortal.Functions
         {
             try
             {
-                Logger.LogInformation("GetUsageFunctions started.");
+                Logger.LogInformation("GetUseFunctions started.");
 
                 RetrieveQuery("get-usage-functions-group-by-name.ttl");
                 if (string.IsNullOrEmpty(Query))
@@ -32,22 +32,22 @@ namespace VNGPortal.Functions
                 }
 
                 var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, Query);
-                var usageFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
-                if ((usageFunctions != null) && (usageFunctions.Count > 0))
+                var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
+                if ((useFunctions != null) && (useFunctions.Count > 0))
                 {
-                    Variables.Add("usageFunctions", new UsageFunctions(usageFunctions));
-                    Variables.Add("mainUsageFunction", new MainUsageFunction(usageFunctions[0]));
+                    Variables.Add("useFunctions", new UseFunctions(useFunctions));
+                    Variables.Add("mainUseFunction", new MainUseFunction(useFunctions[0]));
 
-                    Logger.LogInformation("GetUsageFunctions completed successfully.");
+                    Logger.LogInformation("GetUseFunctions completed successfully.");
 
-                    return (FunctionResult<T>)(object)FunctionResult<UsageFunctions>.Ok(new UsageFunctions(usageFunctions));
+                    return (FunctionResult<T>)(object)FunctionResult<UseFunctions>.Ok(new UseFunctions(useFunctions));
                 }
 
                 return FunctionResult<T>.NotApplicable("No Usage Functions found.");
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "An error occurred in GetUsageFunctions.");
+                Logger.LogError(ex, "An error occurred in GetUseFunctions.");
                 throw;
             }
         }

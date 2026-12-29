@@ -32,13 +32,13 @@ namespace VNGPortal.Functions
                 var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
                 if ((useFunctions != null) && (useFunctions.Count > 0))
                 {
-                    var useFunctionsVar = new StringListVariable(useFunctions);
-                    Variables.Add("useFunctions", useFunctionsVar);
-                    Variables.Add("mainUseFunction", new StringVariable(useFunctions[0]));
+                    var useFunctionsVal = new StringListValue(useFunctions);
+                    Variables.Add("useFunctions", useFunctionsVal);
+                    Variables.Add("mainUseFunction", new StringValue(useFunctions[0]));
 
                     Logger.LogInformation("GetUseFunctions completed successfully.");
 
-                    return FunctionResult.Ok(useFunctionsVar);
+                    return FunctionResult.Ok(useFunctionsVal);
                 }
 
                 return FunctionResult.NotApplicable("No Use Functions found.");

@@ -32,12 +32,12 @@ namespace VNGPortal.Functions
                 var zones = await SPARQLServer.RetrieveValues(queryResult, "function");
                 if ((zones != null) && (zones.Count > 0))
                 {
-                    var zonesRec = new StringListVariable(zones);
-                    Variables.Add("zones", zonesRec);
+                    var zonesVal = new StringListValue(zones);
+                    Variables.Add("zones", zonesVal);
 
                     Logger.LogInformation("GetZones completed successfully.");
 
-                    return FunctionResult.Ok(zonesRec);
+                    return FunctionResult.Ok(zonesVal);
                 }
 
                 return FunctionResult.NotApplicable("No Zones found.");

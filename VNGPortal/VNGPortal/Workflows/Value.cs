@@ -3,16 +3,16 @@ using System.Globalization;
 
 namespace VNGPortal.Workflows
 {
-    public abstract class Variable
+    public abstract class Value
     {
-        protected Variable() { }
+        protected Value() { }
 
         public abstract string GetValue();
     }
 
-    public class StringVariable : Variable
+    public class StringValue : Value
     {
-        public StringVariable(string value)
+        public StringValue(string value)
         {
             Value = value;
         }
@@ -25,9 +25,9 @@ namespace VNGPortal.Workflows
         public string Value { get; set; }
     }
 
-    public class IntVariable : Variable
+    public class IntValue : Value
     {
-        public IntVariable(int value)
+        public IntValue(int value)
         {
             Value = value;
         }
@@ -41,9 +41,9 @@ namespace VNGPortal.Workflows
         
     }
 
-    public class DoubleVariable : Variable
+    public class DoubleValue : Value
     {
-        public DoubleVariable(double value)
+        public DoubleValue(double value)
         {
             Value = value;
         }
@@ -56,9 +56,9 @@ namespace VNGPortal.Workflows
         public double Value { get; set; }
     }    
 
-    public class LongVariable : Variable
+    public class LongValue : Value
     {
-        public LongVariable(long value)
+        public LongValue(long value)
         {
             Value = value;
         }
@@ -71,9 +71,9 @@ namespace VNGPortal.Workflows
         public long Value { get; set; }
     }
 
-    public class FloatVariable : Variable
+    public class FloatValue : Value
     {
-        public FloatVariable(float value)
+        public FloatValue(float value)
         {
             Value = value;
         }
@@ -86,9 +86,9 @@ namespace VNGPortal.Workflows
         public float Value { get; set; }
     }
 
-    public class DecimalVariable : Variable
+    public class DecimalValue : Value
     {
-        public DecimalVariable(decimal value)
+        public DecimalValue(decimal value)
         {
             Value = value;
         }
@@ -101,9 +101,9 @@ namespace VNGPortal.Workflows
         public decimal Value { get; set; }
     }
 
-    public class ShortVariable : Variable
+    public class ShortValue : Value
     {
-        public ShortVariable(short value)
+        public ShortValue(short value)
         {
             Value = value;
         }
@@ -116,9 +116,9 @@ namespace VNGPortal.Workflows
         public short Value { get; set; }
     }
 
-    public class ByteVariable : Variable
+    public class ByteValue : Value
     {
-        public ByteVariable(byte value)
+        public ByteValue(byte value)
         {
             Value = value;
         }
@@ -131,9 +131,9 @@ namespace VNGPortal.Workflows
         public byte Value { get; set; }
     }
 
-    public class CharVariable : Variable
+    public class CharValue : Value
     {
-        public CharVariable(char value)
+        public CharValue(char value)
         {
             Value = value;
         }
@@ -146,9 +146,9 @@ namespace VNGPortal.Workflows
         public char Value { get; set; }
     }
 
-    public class GuidVariable : Variable
+    public class GuidValue : Value
     {
-        public GuidVariable(Guid value)
+        public GuidValue(Guid value)
         {
             Value = value;
         }
@@ -161,9 +161,9 @@ namespace VNGPortal.Workflows
         public Guid Value { get; set; }
     }
 
-    public class BoolVariable : Variable
+    public class BoolValue : Value
     {
-        public BoolVariable(bool value)
+        public BoolValue(bool value)
         {
             Value = value;
         }
@@ -176,9 +176,9 @@ namespace VNGPortal.Workflows
         public bool Value { get; set; }
     }
 
-    public class DateTimeVariable : Variable
+    public class DateTimeValue : Value
     {
-        public DateTimeVariable(DateTime value)
+        public DateTimeValue(DateTime value)
         {
             Value = value;
         }
@@ -191,9 +191,9 @@ namespace VNGPortal.Workflows
         public DateTime Value { get; set; }
     }
 
-    public class  StringListVariable : Variable
+    public class  StringListValue : Value
     {
-        public StringListVariable(List<string> value)
+        public StringListValue(List<string> value)
         {
             Value = value;
         }

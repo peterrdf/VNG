@@ -120,11 +120,11 @@ wf:step-15 a wf:Step ;
 
 wf:step-16 a wf:Step ;
     wf:id 16 ;
-    wf:name "Get 'Usage Functions'" ;
+    wf:name "Get 'Use Functions'" ;
     wf:type "GET_USE_FUNCTIONS" .
 
 #
-# Step 4 —  Every usage-function area inside a compartment
+# Step 4 —  Every use-function area inside a compartment
 #
 
 wf:step-17 a wf:Step ;

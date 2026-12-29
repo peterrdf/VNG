@@ -427,7 +427,7 @@ namespace VNGPortal.Workflows
                                         await SignalRStatusService.SendProgressUpdate(
                                             taskDescriptor.SignalRGroupName,
                                             (float)currentStep / stepsCount,
-                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Usage Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
                                             false);
                                     }
                                     else

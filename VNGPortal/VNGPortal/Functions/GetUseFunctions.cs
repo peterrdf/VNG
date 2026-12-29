@@ -20,7 +20,7 @@ namespace VNGPortal.Functions
             {
                 Logger.LogInformation("GetUseFunctions started.");
 
-                RetrieveQuery("get-usage-functions-group-by-name.ttl");
+                RetrieveQuery("get-use-functions-group-by-name.ttl");
                 if (string.IsNullOrEmpty(Query))
                 {
                     throw new Exception($"SPARQL query is empty.");
@@ -43,7 +43,7 @@ namespace VNGPortal.Functions
                     return (FunctionResult<T>)(object)FunctionResult<UseFunctions>.Ok(new UseFunctions(useFunctions));
                 }
 
-                return FunctionResult<T>.NotApplicable("No Usage Functions found.");
+                return FunctionResult<T>.NotApplicable("No Use Functions found.");
             }
             catch (Exception ex)
             {

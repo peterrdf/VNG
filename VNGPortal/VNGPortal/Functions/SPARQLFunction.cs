@@ -30,7 +30,7 @@ namespace VNGPortal.Functions
             }
             else
             {
-                throw new Exception("SPARQL query file not found: 'get-usage-functions-group-by-name.ttl'");
+                throw new Exception($"SPARQL query file not found: '{ttl}'");
             }
 
             return Query;

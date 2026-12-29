@@ -14,7 +14,7 @@ wf:workflow-7 a wf:Workflow ;
         wf:step-5  wf:step-6  wf:step-7  wf:step-8  wf:step-9
         wf:step-10 wf:step-11 wf:step-12 wf:step-13 wf:step-14
         wf:step-15 wf:step-16 wf:step-17 wf:step-18 wf:step-19 
-        wf:step-20 wf:step-21 wf:step-22
+        wf:step-20
     ) .
 
 #
@@ -120,38 +120,22 @@ wf:step-15 a wf:Step ;
 
 wf:step-16 a wf:Step ;
     wf:id 16 ;
-    wf:name "Get 'Use Functions'" ;
+    wf:name "Get 'Usage Functions'" ;
     wf:type "GET_USE_FUNCTIONS" .
+
+#
+# Step 4 —  Every usage-function area inside a compartment
+#
 
 wf:step-17 a wf:Step ;
     wf:id 17 ;
-    wf:name "BBL 4.49: Get 'Maximum Compartment Area'" ;
-    wf:type "GET_BBL_REQUIREMENT" ;
-    wf:bblTable "4.49" ;
-    wf:bblRequirement "maximumCompartmentArea" ;
-    wf:bblVariable "max_go" .
-
-wf:step-18 a wf:Step ;
-    wf:id 18 ;
-    wf:name "BBL 4.49: Get 'Minimum WBDBO'" ;
-    wf:type "GET_BBL_REQUIREMENT" ;
-    wf:bblTable "4.49" ;
-    wf:bblRequirement "minimumWBDBO" ;
-    wf:bblVariable "wbdbo_req" .
-
-#
-# Step 4 —  Every use-function area inside a compartment
-#
-
-wf:step-19 a wf:Step ;
-    wf:id 19 ;
     wf:name "Calculate Gebruiksfunctie / Brandcompartiment Topology" ;
     wf:description "Calculates the topological relation between each element of the 'Gebruiksfunctie' groups/zones and the combined geometry of the 'Brandcompartimenten' groups/zones." ;
     wf:type "SPARQL" ;
     wf:queryUri "insert-topological-relations-gebruiksfunctie-brandcompartimenten.ttl" .
 
-wf:step-20 a wf:Step ;
-    wf:id 20 ;
+wf:step-18 a wf:Step ;
+    wf:id 18 ;
     wf:name "Validate Gebruiksfunctie Within Brandcompartiment" ;
     wf:description "Validates that every element of the 'Gebruiksfunctie' groups/zones is fully contained by the 'Brandcompartimenten' geometries. Elements with any other topological relation than \"CONTAINED BY\" are reported as violations." ;
     wf:type "SHACL" ;
@@ -161,15 +145,15 @@ wf:step-20 a wf:Step ;
 # Step 5 — Compartment size
 #
 
-wf:step-21 a wf:Step ;
-    wf:id 21 ;
+wf:step-19 a wf:Step ;
+    wf:id 19 ;
     wf:name "Calculate Brandcompartiment Area" ;
     wf:description "Calculates the area of each element of the 'Brandcompartimenten' groups/zones." ;
     wf:type "SPARQL" ;
     wf:queryUri "insert-brandcompartimenten-area.ttl" .
 
-wf:step-22 a wf:Step ;
-    wf:id 22 ;
+wf:step-20 a wf:Step ;
+    wf:id 20 ;
     wf:name "Validate Brandcompartiment Area" ;
     wf:description "Validates that the area of every element of the 'Brandcompartimenten' groups/zones is not smaller than the minimum compartment area. Compartments below the minimum are reported as violations." ;
     wf:type "SHACL" ;

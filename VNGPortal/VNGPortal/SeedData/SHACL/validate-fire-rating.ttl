@@ -19,7 +19,6 @@ shacl:ParseFireRatingShape a shacl:Shape ;
         [ a shacl:Parameter ;
           shacl:type "template" ;
           shacl:name "required" ;
-          shacl:value "60" ;
           shacl:regExpr "(?<fireRating>###MIN_FIRE_RATING###)" ;
           shacl:regExprGroup "fireRating" ;
           shacl:target "###MIN_FIRE_RATING###" ]

@@ -100,7 +100,7 @@ wf:step-12 a wf:Step ;
 
 wf:step-13 a wf:Step ;
     wf:id 13 ;
-    wf:name "Get 'Use Functions'" ;
+    wf:name "Get 'Usage Functions'" ;
     wf:type "GET_USE_FUNCTIONS" .
 
 #

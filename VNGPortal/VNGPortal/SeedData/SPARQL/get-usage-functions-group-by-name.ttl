@@ -3,14 +3,14 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 # F13 — GET_USE_FUNCTIONS {#f13}
-sp:GetUseFunctions a sp:Query ;
-    sp:id "GetUseFunctions" ;
+sp:GetUsageFunctionsGroupByName a sp:Query ;
+    sp:id "GetUsageFunctionsGroupByName" ;
     sp:query """
 PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX ifc:     <https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2/OWL#>
 PREFIX express: <https://w3id.org/express#>
 
-SELECT ?group ?groupLabel ?child ?globalIdValue ?function
+SELECT ?function (COUNT(DISTINCT ?child) AS ?count)
 WHERE {
     # Children of the 'Gebruiksfunctie' groups/zones
     VALUES ?groupType { ifc:IfcGroup ifc:IfcZone }
@@ -24,12 +24,10 @@ WHERE {
                     ifc:relatingGroup_IfcRelAssignsToGroup ?group ;
                     ifc:relatedObjects_IfcRelAssigns ?child .
 
-    ?child          ifc:globalId_IfcRoot        ?globalIdNode .
-    ?globalIdNode   express:hasString           ?globalIdValue .
-
     # Function, e.g. "Kantoorfunctie Unit 0.1"
     ?child          ifc:longName_IfcSpatialElement ?functionNode .
     ?functionNode   express:hasString           ?function .
 }
-ORDER BY ?groupLabel ?function
+GROUP BY ?function
+ORDER BY DESC(?count) ?function
 """ .

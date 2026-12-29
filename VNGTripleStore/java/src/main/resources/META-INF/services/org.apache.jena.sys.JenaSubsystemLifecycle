@@ -23,3 +23,6 @@ org.vng.ContentInit
 org.vng.LengthInit
 org.vng.ScaleInit
 org.vng.CollectionInit
+
+# F29 — GET_BBL_REQUIREMENT {#f29}
+org.vng.fnGetBBLRequirementInit

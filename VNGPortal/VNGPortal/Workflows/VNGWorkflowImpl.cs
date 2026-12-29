@@ -41,6 +41,9 @@ namespace VNGPortal.Workflows
             DatasetName = ToDatasetName(taskDescriptor.Model + "-" + taskDescriptor.WorkflowId + "-" + taskDescriptor.TaskId);
             //DatasetName = "test1"; // Debugging: use a fixed dataset name for testing
 
+            // Date parameter for SHACL validation
+            Variables["date"] = DateTime.Now.ToString("yyyy-MM-dd");
+
             //
             // Execute workflow steps
             //
@@ -409,9 +412,9 @@ namespace VNGPortal.Workflows
                         // #13 — GET_USE_FUNCTIONS {#f13}
                         case "GET_USE_FUNCTIONS":
                             {
-                                var function = new GetUseFunctions(this);
-                                var result = await function.RunAsync<UseFunctions>();
-                                if (result is FunctionResult<UseFunctions> functionResult)
+                                var function = new GetUsageFunctions(this);
+                                var result = await function.RunAsync<UsageFunctions>();
+                                if (result is FunctionResult<UsageFunctions> functionResult)
                                 {
                                     if (!string.IsNullOrEmpty(function.Query))
                                     {
@@ -420,11 +423,11 @@ namespace VNGPortal.Workflows
 
                                     if (functionResult.Status == FunctionStatus.Ok && functionResult.Value != null)
                                     {
-                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Use Functions: '{UseFunctions}'", step.Name, string.Join(", ", functionResult.Value.Functions));
+                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Usage Functions: '{UsageFunctions}'", step.Name, string.Join(", ", functionResult.Value.Functions));
                                         await SignalRStatusService.SendProgressUpdate(
                                             taskDescriptor.SignalRGroupName,
                                             (float)currentStep / stepsCount,
-                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Usage Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
                                             false);
                                     }
                                     else
@@ -439,7 +442,7 @@ namespace VNGPortal.Workflows
                                 }
                                 else
                                 {
-                                    throw new Exception($"Unexpected result type from GetUseFunctions.RunAsync(): {result?.GetType().Name}");
+                                    throw new Exception($"Unexpected result type from GetUsageFunctions.RunAsync(): {result?.GetType().Name}");
                                 }
                             }
                             break;
@@ -484,35 +487,6 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
-                        // F29 — GET_BBL_REQUIREMENT {#f29}
-                        case "GET_BBL_REQUIREMENT":
-                            {
-                                if (!Variables.TryGetValue("mainUseFunction", out var mainUseFunctionObj) || (mainUseFunctionObj is not MainUseFunction))
-                                {
-                                    throw new Exception($"Workflow step: '{step.Name}' requires 'mainUseFunction' variable to be set. Please ensure that the 'GET_USE_FUNCTIONS' step is executed before this step.");
-                                }
-
-                                var mainUseFunctionRec = mainUseFunctionObj as MainUseFunction;
-                                if (mainUseFunctionRec == null || string.IsNullOrEmpty(mainUseFunctionRec.Function))
-                                {
-                                    throw new Exception($"Workflow step: '{step.Name}' requires 'mainUseFunction' variable to be set with a valid function. Please ensure that the 'GET_USE_FUNCTIONS' step is executed before this step.");
-                                }
-
-                                string bblTable = step.Parameters["bblTable"];
-                                string bblRequirement = step.Parameters["bblRequirement"];
-                                string bblVariable = step.Parameters["bblVariable"];
-                                string bblValue = await GetBBLRequirement(bblTable, mainUseFunctionRec.Function, bblRequirement);
-                                Variables.Add(bblVariable, bblValue);
-                                Logger.LogInformation("Workflow step: '{StepName}' executed successfully. BBL Requirement: '{BBLTable}:{BBLRequirement}' = '{BBLValue}'", step.Name, bblTable, bblRequirement, bblValue);
-
-                                await SignalRStatusService.SendProgressUpdate(
-                                    taskDescriptor.SignalRGroupName,
-                                    (float)currentStep / stepsCount,
-                                    $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. BBL Requirement: '{bblRequirement}' = '{bblValue}'.",
-                                    false);
-                            }
-                            break;
-
                         default:
                             Logger.LogError("Unknown Step Type: {StepType}.", step.Type);
                             break;
@@ -539,56 +513,12 @@ namespace VNGPortal.Workflows
             return true;
         }
 
-        private Task<string> GetBBLRequirement(string bblTable, string useFunction, string bblRequirement)
-        {
-            // #bbl
-            string bblValue = string.Empty;
-
-            if (bblTable == "4.24")
-            {
-                if (bblRequirement == "heightDifferenceMeans")
-                    bblValue = "100";
-            }
-            else if(bblTable == "4.49")
-            {
-                if (bblRequirement == "maximumCompartmentArea")
-                    bblValue = "100"; // ?
-                else if (bblRequirement == "minimumWBDBO")
-                    bblValue = "60"; // ?
-            }
-            else if (bblTable == "4.176")
-            {
-                if (bblRequirement == "clearWidth")
-                    bblValue = "10"; // ?
-                else if (bblRequirement == "clearHeight")
-                    bblValue = "10"; // ?
-                else if (bblRequirement == "liftDimensions")
-                    bblValue = "10"; // ?
-                else if (bblRequirement == "spacesToReach")
-                    bblValue = "10"; // ?
-                else if (bblRequirement == "heightDifferenceMeans")
-                    bblValue = "10"; // ?
-            }
-            else if (bblTable == "4.148B")
-            {
-                if (bblRequirement == "averageU")
-                    bblValue = "10"; // ?
-                else if (bblRequirement == "maximumU")
-                    bblValue = "10"; // ?
-            }
-
-            Logger.LogInformation("Retrieved BBL Requirement: '{BBLTable}:{UseFunction}:{BBLRequirement}' = '{BBLValue}'", bblTable, useFunction, bblRequirement, bblValue);
-
-            return Task.FromResult(bblValue);
-        }
-
         private string ApplyShapeParameters(SHACLShape shaclShape, string shape)
         {
             foreach (var param in shaclShape.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
             {
-                string? value = param.Value;
-                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
-                    Variables.TryGetValue(param.Name, out var variable))
+                string? value = null;
+                if (!string.IsNullOrEmpty(param.Name) && Variables.TryGetValue(param.Name, out var variable))
                 {
                     value = variable?.ToString();
                 }

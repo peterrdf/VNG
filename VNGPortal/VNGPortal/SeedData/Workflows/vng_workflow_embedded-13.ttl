@@ -76,7 +76,7 @@ wf:step-9 a wf:Step ;
     wf:type "CREATE-SPARQL-DATASET" .
 
 #
-# Steps 2 and 3 — Use functions and their usable floor area
+# Steps 2 and 3 — Usage functions and their usable floor area
 #
 
 #
@@ -84,7 +84,7 @@ wf:step-9 a wf:Step ;
 #
 
 #
-# Step 5 — Applicable limit (weighted for combined use functions)
+# Step 5 — Applicable limit (weighted for combined usage functions)
 #
 
 #

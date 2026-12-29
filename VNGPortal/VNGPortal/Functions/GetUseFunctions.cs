@@ -4,12 +4,12 @@ using VNGPortal.Workflows;
 
 namespace VNGPortal.Functions
 {
-    public record UseFunctions(IList<string> Functions);
-    public record MainUseFunction(string Function);
+    public record UsageFunctions(IList<string> Functions);
+    public record MainUsageFunction(string Function);
 
-    public class GetUseFunctions : SPARQLFunction
+    public class GetUsageFunctions : SPARQLFunction
     {
-        public GetUseFunctions(VNGWorkflowBase workflow)
+        public GetUsageFunctions(VNGWorkflowBase workflow)
             : base(workflow)
         {
         }
@@ -18,9 +18,9 @@ namespace VNGPortal.Functions
         {
             try
             {
-                Logger.LogInformation("GetUseFunctions started.");
+                Logger.LogInformation("GetUsageFunctions started.");
 
-                if (SPARQLs.TryGetValue("get-use-functions-group-by-name.ttl", out var sparqlQueryPath))
+                if (SPARQLs.TryGetValue("get-usage-functions-group-by-name.ttl", out var sparqlQueryPath))
                 {
                     Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                     SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
@@ -33,7 +33,7 @@ namespace VNGPortal.Functions
                 }
                 else
                 {
-                    throw new Exception("SPARQL query file not found: 'get-use-functions-group-by-name.ttl'");
+                    throw new Exception("SPARQL query file not found: 'get-usage-functions-group-by-name.ttl'");
                 }
 
                 if (SPARQLServer == null)
@@ -42,22 +42,22 @@ namespace VNGPortal.Functions
                 }
 
                 var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, Query);
-                var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
-                if ((useFunctions != null) && (useFunctions.Count > 0))
+                var usageFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
+                if ((usageFunctions != null) && (usageFunctions.Count > 0))
                 {
-                    Variables.Add("useFunctions", new UseFunctions(useFunctions));
-                    Variables.Add("mainUseFunction", new MainUseFunction(useFunctions[0]));
+                    Variables.Add("usageFunctions", new UsageFunctions(usageFunctions));
+                    Variables.Add("mainUsageFunction", new MainUsageFunction(usageFunctions[0]));
 
-                    Logger.LogInformation("GetUseFunctions completed successfully.");
+                    Logger.LogInformation("GetUsageFunctions completed successfully.");
 
-                    return (FunctionResult<T>)(object)FunctionResult<UseFunctions>.Ok(new UseFunctions(useFunctions));
+                    return (FunctionResult<T>)(object)FunctionResult<UsageFunctions>.Ok(new UsageFunctions(usageFunctions));
                 }
 
-                return FunctionResult<T>.NotApplicable("No Use Functions found.");
+                return FunctionResult<T>.NotApplicable("No Usage Functions found.");
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "An error occurred in GetUseFunctions.");
+                Logger.LogError(ex, "An error occurred in GetUsageFunctions.");
                 throw;
             }
         }

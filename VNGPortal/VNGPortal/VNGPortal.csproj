@@ -190,6 +190,9 @@
 		<None Update="SeedData\SHACL\validate-brandcompartimenten-area.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SHACL\validate-firecompartments-area.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SHACL\validate-fire-rating.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -203,6 +206,9 @@
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\ValidateBrandcompartimentenArea.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SHACL\ValidateFireCompartmentsArea.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\ValidateHeight.ttl">
@@ -224,6 +230,9 @@
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\ValidateTopologicalRelations-Gebruiksfunctie-Brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SHACL\ValidateTopologicalRelations-UsageFunction-FireCompartments.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SHACL\ValidateTopologicalRelations.ttl">
@@ -256,6 +265,9 @@
 		<None Update="SeedData\SPARQL\insert-brandcompartimenten-area.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\insert-firecompartments-area.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\insert-projections.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -274,10 +286,16 @@
 		<None Update="SeedData\SPARQL\retrieve-brandcompartimenten.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
+		<None Update="SeedData\SPARQL\retrieve-firecompartments.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="SeedData\SPARQL\retrieve-building-elements.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-topology-violations-gebruiksfunctie-brandcompartimenten.ttl">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="SeedData\SPARQL\retrieve-topology-violations-usagefunction-firecompartments.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\retrieve-fire-rating-violations.ttl">
@@ -289,10 +307,10 @@
 		<None Update="SeedData\SPARQL\select-brandcompartimenten-geometry.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SPARQL\get-use-functions.ttl">
+		<None Update="SeedData\SPARQL\get-usage-functions.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="SeedData\SPARQL\get-use-functions-group-by-name.ttl">
+		<None Update="SeedData\SPARQL\get-usage-functions-group-by-name.ttl">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 		<None Update="SeedData\SPARQL\select-topological-relations-gebruiksfunctie-brandcompartimenten.ttl">

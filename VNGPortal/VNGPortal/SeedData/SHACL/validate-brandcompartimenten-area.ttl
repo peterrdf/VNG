@@ -15,11 +15,10 @@ shacl:BrandcompartimentenAreaShape a shacl:Shape ;
     shacl:parameters (
         [ a shacl:Parameter ;
           shacl:type "template" ;
-          shacl:name "max_go" ;
-          shacl:value "100" ;
-          shacl:regExpr "(?<compartmentArea>###MAX_COMPARTMENT_AREA###)" ;
-          shacl:regExprGroup "compartmentArea" ;
-          shacl:target "###MAX_COMPARTMENT_AREA###" ]
+          shacl:name "date" ;
+          shacl:regExpr "(?<date>###DATE###)" ;
+          shacl:regExprGroup "date" ;
+          shacl:target "###DATE###" ]
     ) ;
     shacl:shape """
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
@@ -40,6 +39,10 @@ geom:BrandcompartimentenAreaShape
             sh:declare [
                 sh:prefix "xsd" ;
                 sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI
+            ] ;
+            sh:declare [
+                sh:prefix "vng" ;
+                sh:namespace "http://vng.nl/geometry-ext.ttl#"^^xsd:anyURI
             ]
         ] ;
         sh:select \"\"\"
@@ -47,10 +50,11 @@ geom:BrandcompartimentenAreaShape
             WHERE {
                 $this geom:globalId               ?globalId ;
                       geom:brandcompartimentArea  ?value .
-                FILTER(?value > ###MAX_COMPARTMENT_AREA###)
+                BIND(vng:fnGetBBLRequirement('4.49', 'maximumCompartmentArea', '###DATE###') AS ?maximumCompartmentArea)
+                FILTER(?value > ?maximumCompartmentArea)
             }
         \"\"\" ;
-        sh:message "NON_COMPLIANT: fire compartment area {?value} is larger than the maximum ###MAX_COMPARTMENT_AREA###. GlobalId=[{?globalId}]" ;
+        sh:message "NON_COMPLIANT: fire compartment area {?value} is larger than the maximum {?maximumCompartmentArea}. GlobalId=[{?globalId}]" ;
     ] ;
     sh:severity sh:Violation .
 """ .

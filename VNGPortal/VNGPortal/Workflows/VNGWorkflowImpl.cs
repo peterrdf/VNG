@@ -450,46 +450,30 @@ namespace VNGPortal.Workflows
                         // #24 — GET_ZONES {#f24}
                         case "GET_ZONES":
                             {
-                                var query = string.Empty;
-                                if (SPARQLs.TryGetValue("get-zones-group-by-name.ttl", out var sparqlQueryPath))
+                                var function = new GetZones(this);
+                                var result = await function.RunAsync<Zones>();
+                                if (!string.IsNullOrEmpty(function.Query))
                                 {
-                                    Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
-                                    SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
-                                    if (sparqlQuery != null)
-                                    {
-                                        query = ApplyQueryParameters(sparqlQuery, sparqlQuery.Query);
-                                    }
+                                    await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", function.Query, "", false);
+                                }
 
-                                    if (string.IsNullOrEmpty(query))
-                                    {
-                                        throw new Exception($"SPARQL query is empty for workflow step: '{step.Name}'");
-                                    }
-                                    
-                                    Logger.LogInformation("SPARQL query loaded: '{Query}'", query);
-                                }
-                                else
+                                if (result.Status == FunctionStatus.Ok && result.Value != null)
                                 {
-                                    throw new Exception($"SPARQL query file not found for workflow step: '{step.Name}'");
-                                }
-                                await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", query, "", false);
-                                var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
-                                var zones = await SPARQLServer.RetrieveValues(queryResult, "function");
-                                if ((zones != null) && (zones.Count > 0))
-                                {
-                                    Variables.Add("zones", zones);
-                                    Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Zones: '{Zones}'", step.Name, string.Join(", ", zones));
+                                    var zones = string.Join(", ", result.Value.Values);
+                                    Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Zones: '{Zones}'", step.Name, zones);
                                     await SignalRStatusService.SendProgressUpdate(
                                         taskDescriptor.SignalRGroupName,
                                         (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Zones: '{string.Join(", ", zones)}'.",
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Zones: '{zones}'.",
                                         false);
                                 }
                                 else
                                 {
+                                    Logger.LogWarning("Workflow step: '{StepName}' executed with status: '{Status}'. Reason: '{Reason}'", step.Name, result.Status, result.Reason);
                                     await SignalRStatusService.SendProgressUpdate(
                                         taskDescriptor.SignalRGroupName,
                                         (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. No Zones found.",
+                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed with status: '{result.Status}'. Reason: '{result.Reason}'.",
                                         false);
                                 }
                             }

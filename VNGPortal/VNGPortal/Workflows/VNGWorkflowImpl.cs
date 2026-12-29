@@ -450,22 +450,30 @@ namespace VNGPortal.Workflows
                         // #24 — GET_ZONES {#f24}
                         case "GET_ZONES":
                             {
-                                // #todo: implement GET_ZONES workflow step and parameter
                                 var query = string.Empty;
                                 if (SPARQLs.TryGetValue("get-zones-group-by-name.ttl", out var sparqlQueryPath))
                                 {
                                     Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
                                     SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
-                                    query = sparqlQuery?.Query ?? string.Empty;
+                                    if (sparqlQuery != null)
+                                    {
+                                        query = ApplyQueryParameters(sparqlQuery, sparqlQuery.Query);
+                                    }
+
                                     if (string.IsNullOrEmpty(query))
                                     {
                                         throw new Exception($"SPARQL query is empty for workflow step: '{step.Name}'");
                                     }
+                                    
                                     Logger.LogInformation("SPARQL query loaded: '{Query}'", query);
+                                }
+                                else
+                                {
+                                    throw new Exception($"SPARQL query file not found for workflow step: '{step.Name}'");
                                 }
                                 await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", query, "", false);
                                 var queryResult = await SPARQLServer.ExecuteQueryAsync(DatasetName, query);
-                                var zones = await SPARQLServer.RetrieveValues(queryResult, "zone");
+                                var zones = await SPARQLServer.RetrieveValues(queryResult, "function");
                                 if ((zones != null) && (zones.Count > 0))
                                 {
                                     Variables.Add("zones", zones);
@@ -513,14 +521,55 @@ namespace VNGPortal.Workflows
             return true;
         }
 
-        private string ApplyShapeParameters(SHACLShape shaclShape, string shape)
+        public override string ApplyQueryParameters(SPARQLQuery sparqlQuery, string query)
+        {
+            foreach (var param in sparqlQuery.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
+            {
+                string? value = param.Value;
+                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
+                    Variables.TryGetValue(param.Name, out var variable))
+                {
+                    value = variable?.ToString();
+                }
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new Exception($"SPARQL query '{sparqlQuery.Id}': no value for template parameter '{param.Name}' ({param.Target}).");
+                }
+
+                // The value is placed inside a SPARQL string literal
+                var escapedValue = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+
+                query = Regex.Replace(query, param.RegExpr, m =>
+                {
+                    if (!string.IsNullOrEmpty(param.RegExprGroup) && m.Groups[param.RegExprGroup].Success)
+                    {
+                        var group = m.Groups[param.RegExprGroup];
+                        return m.Value.Substring(0, group.Index - m.Index) + escapedValue + m.Value.Substring(group.Index - m.Index + group.Length);
+                    }
+                    return escapedValue;
+                });
+
+                Logger.LogInformation("SPARQL query '{QueryId}' - Template Argument: '{Target}' = '{Value}'", sparqlQuery.Id, param.Target, value);
+            }
+
+            return query;
+        }
+
+        public override string ApplyShapeParameters(SHACLShape shaclShape, string shape)
         {
             foreach (var param in shaclShape.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
             {
-                string? value = null;
-                if (!string.IsNullOrEmpty(param.Name) && Variables.TryGetValue(param.Name, out var variable))
+                string? value = param.Value;
+                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
+                    Variables.TryGetValue(param.Name, out var variable))
                 {
-                    value = variable?.ToString();
+                    if (variable is System.Collections.IEnumerable and not string)
+                    {
+                        throw new Exception($"SHACL shape '{shaclShape.Id}': template parameter '{param.Name}' ({param.Target}) requires a single value.");
+                    }
+
+                    value = Convert.ToString(variable, System.Globalization.CultureInfo.InvariantCulture);
                 }
 
                 if (string.IsNullOrEmpty(value))
@@ -528,14 +577,17 @@ namespace VNGPortal.Workflows
                     throw new Exception($"SHACL shape '{shaclShape.Id}': no value for template parameter '{param.Name}' ({param.Target}).");
                 }
 
+                // Keep quotes and backslashes from terminating a SPARQL string literal
+                var escapedValue = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+
                 shape = Regex.Replace(shape, param.RegExpr, m =>
                 {
                     if (!string.IsNullOrEmpty(param.RegExprGroup) && m.Groups[param.RegExprGroup].Success)
                     {
                         var group = m.Groups[param.RegExprGroup];
-                        return m.Value.Substring(0, group.Index - m.Index) + value + m.Value.Substring(group.Index - m.Index + group.Length);
+                        return m.Value.Substring(0, group.Index - m.Index) + escapedValue + m.Value.Substring(group.Index - m.Index + group.Length);
                     }
-                    return value;
+                    return escapedValue;
                 });
 
                 Logger.LogInformation("SHACL shape '{ShapeId}' - Template Argument: '{Target}' = '{Value}'", shaclShape.Id, param.Target, value);

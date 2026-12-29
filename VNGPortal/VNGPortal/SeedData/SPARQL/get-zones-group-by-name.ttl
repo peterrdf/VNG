@@ -8,6 +8,7 @@ sp:GetZonesGroupByNameTemplate a sp:Query ;
     sp:parameters (
         [ a sp:Parameter ;
           sp:type "template" ;
+          sp:name "zone" ;
           sp:regExpr "(?<zone>###ZONE###)" ;
           sp:regExprGroup "zone" ;
           sp:target "###ZONE###" ]

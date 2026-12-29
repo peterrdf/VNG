@@ -20,20 +20,10 @@ namespace VNGPortal.Functions
             {
                 Logger.LogInformation("GetUsageFunctions started.");
 
-                if (SPARQLs.TryGetValue("get-usage-functions-group-by-name.ttl", out var sparqlQueryPath))
+                RetrieveQuery("get-usage-functions-group-by-name.ttl");
+                if (string.IsNullOrEmpty(Query))
                 {
-                    Logger.LogInformation("Loading SPARQL query from file: '{SPARQLQueryPath}'", sparqlQueryPath);
-                    SPARQLQuery? sparqlQuery = SPARQLQueryTurtleDeserializer.Deserialize(sparqlQueryPath);
-                    Query = sparqlQuery?.Query ?? string.Empty;
-                    if (string.IsNullOrEmpty(Query))
-                    {
-                        throw new Exception($"SPARQL query is empty.");
-                    }
-                    Logger.LogInformation("SPARQL query loaded: '{Query}'", Query);
-                }
-                else
-                {
-                    throw new Exception("SPARQL query file not found: 'get-usage-functions-group-by-name.ttl'");
+                    throw new Exception($"SPARQL query is empty.");
                 }
 
                 if (SPARQLServer == null)

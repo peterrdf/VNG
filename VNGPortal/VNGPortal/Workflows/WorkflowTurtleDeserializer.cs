@@ -21,12 +21,7 @@ public static class WorkflowTurtleDeserializer
 
         // SHACL validation
         ["shaclValidationRef"] = "shaclValidationRef",
-        ["shaclGraph"] = "shaclGraph",
-
-        // BBL requirement lookup
-        ["bblTable"] = "bblTable",
-        ["bblRequirement"] = "bblRequirement",
-        ["bblVariable"] = "bblVariable"
+        ["shaclGraph"] = "shaclGraph"
     };
 
     public static Workflow? Deserialize(string ttlFilePath)

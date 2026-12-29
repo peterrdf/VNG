@@ -108,6 +108,9 @@ namespace VNGPortal.Workflows
 
         public static string ToDatasetName(string value) =>
             Regex.Replace(value, @"[^A-Za-z0-9_\-]", "_");
+
+        public abstract string ApplyQueryParameters(SPARQLQuery sparqlQuery, string query);
+        public abstract string ApplyShapeParameters(SHACLShape shaclShape, string shape);
         #endregion // Methods
 
         #region Properties

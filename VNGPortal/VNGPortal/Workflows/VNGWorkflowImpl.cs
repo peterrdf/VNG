@@ -423,11 +423,11 @@ namespace VNGPortal.Workflows
                                 {
                                     if (result.Status == FunctionStatus.Ok)
                                     {
-                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Result: '{Result}'", step.Name, result.StringValue ?? "NA");
+                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Result: '{Result}'", step.Name, result.Value?.ToString() ?? "NA");
                                         await SignalRStatusService.SendProgressUpdate(
                                             taskDescriptor.SignalRGroupName,
                                             (float)currentStep / stepsCount,
-                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Result: '{result.StringValue ?? "NA"}'.",
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Result: '{result.Value?.ToString() ?? "NA"}'.",
                                             false);
                                     }
                                     else

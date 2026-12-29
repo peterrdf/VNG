@@ -4,8 +4,6 @@ using VNGPortal.Workflows;
 
 namespace VNGPortal.Functions
 {
-    public record Zones(IList<string> Values);
-
     public class GetZones : SPARQLFunction
     {
         public GetZones(VNGWorkflowBase workflow)
@@ -34,12 +32,12 @@ namespace VNGPortal.Functions
                 var zones = await SPARQLServer.RetrieveValues(queryResult, "function");
                 if ((zones != null) && (zones.Count > 0))
                 {
-                    var zonesRec = new Zones(zones);
+                    var zonesRec = new StringListVariable(zones);
                     Variables.Add("zones", zonesRec);
 
                     Logger.LogInformation("GetZones completed successfully.");
 
-                    return (FunctionResult)(object)FunctionResult.Ok(zonesRec, string.Join(", ", zones));
+                    return FunctionResult.Ok(zonesRec);
                 }
 
                 return FunctionResult.NotApplicable("No Zones found.");

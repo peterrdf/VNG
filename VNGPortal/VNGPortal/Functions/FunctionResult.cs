@@ -1,3 +1,5 @@
+using VNGPortal.Workflows;
+
 namespace VNGPortal.Functions
 {
     public enum FunctionStatus
@@ -8,14 +10,14 @@ namespace VNGPortal.Functions
         InsufficientData
     }
 
-    public record FunctionResult(FunctionStatus Status, object? Value, string? StringValue, string? Reason = null)
+    public record FunctionResult(FunctionStatus Status, Variable? Value, string? Reason = null)
     {
-        public static FunctionResult Ok(object value, string? stringValue) => new(FunctionStatus.Ok, value, stringValue);
+        public static FunctionResult Ok(Variable value) => new(FunctionStatus.Ok, value);
 
-        public static FunctionResult Review(object? value, string reason) => new(FunctionStatus.ReviewRequired, value, default, reason);
+        public static FunctionResult Review(Variable? value, string reason) => new(FunctionStatus.ReviewRequired, value, reason);
 
-        public static FunctionResult NotApplicable(string? reason = null) => new(FunctionStatus.NotApplicable, default, default, reason);
+        public static FunctionResult NotApplicable(string? reason = null) => new(FunctionStatus.NotApplicable, default, reason);
 
-        public static FunctionResult Insufficient(string reason) => new(FunctionStatus.InsufficientData, default, default, reason);
+        public static FunctionResult Insufficient(string reason) => new(FunctionStatus.InsufficientData, default, reason);
     }
 }

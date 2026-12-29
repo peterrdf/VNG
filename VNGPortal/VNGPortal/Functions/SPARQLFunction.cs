@@ -2,16 +2,11 @@
 
 namespace VNGPortal.Functions
 {
-    public class SPARQLFunction : JenaFusekiFunction
+    public abstract class SPARQLFunction : JenaFusekiFunction
     {
         public SPARQLFunction(VNGWorkflowBase workflow)
             : base(workflow)
         {
-        }
-
-        public override Task<FunctionResult<T>> ExecuteAsync<T>()
-        {
-            throw new NotImplementedException("SPARQLFunction.ExecuteAsync() is not implemented. Please implement this method in a derived class.");
         }
 
         protected string? RetrieveQuery(string ttl)

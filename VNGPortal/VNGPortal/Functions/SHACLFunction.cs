@@ -2,16 +2,11 @@
 
 namespace VNGPortal.Functions
 {
-    public class SHACLFunction : JenaFusekiFunction
+    public abstract class SHACLFunction : JenaFusekiFunction
     {
         public SHACLFunction(VNGWorkflowBase workflow)
             : base(workflow)
         {
-        }
-
-        public override Task<FunctionResult<T>> ExecuteAsync<T>()
-        {
-            throw new NotImplementedException("SHACLFunction.ExecuteAsync() is not implemented. Please implement this method in a derived class.");
         }
 
         protected string? RetrieveShape(string ttl)

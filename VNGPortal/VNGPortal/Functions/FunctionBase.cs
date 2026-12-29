@@ -10,7 +10,9 @@ namespace VNGPortal.Functions
             VNGWorkflow = vngWorkflow ?? throw new ArgumentNullException(nameof(vngWorkflow));
         }
 
-        public abstract Task<FunctionResult<T>> ExecuteAsync<T>();
+        public abstract Task<object> ExecuteAsync();
+
+        protected abstract Task<FunctionResult> ExecuteAsyncCore<T>();
 
         protected VNGWorkflowBase VNGWorkflow { get; }        
         protected IDictionary<string, object> Variables { get => VNGWorkflow.Variables; }

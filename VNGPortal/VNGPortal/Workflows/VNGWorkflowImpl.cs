@@ -409,78 +409,52 @@ namespace VNGPortal.Workflows
                             }
                             break;
 
-                        // #13 — GET_USE_FUNCTIONS {#f13}
-                        case "GET_USE_FUNCTIONS":
+                        default:
+                            var function = FunctionsFactory.CreateFunction(step.Type, this);
+                            if (function != null)
                             {
-                                var function = new GetUseFunctions(this);
-                                var result = await function.ExecuteAsync<UseFunctions>();
-                                if (result is FunctionResult<UseFunctions> functionResult)
+                                if (function is SPARQLFunction sparqlFunction && !string.IsNullOrEmpty(sparqlFunction.Query))
                                 {
-                                    if (!string.IsNullOrEmpty(function.Query))
-                                    {
-                                        await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", function.Query, "", false);
-                                    }
+                                    await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", sparqlFunction.Query, "", false);
+                                }
 
-                                    if (functionResult.Status == FunctionStatus.Ok && functionResult.Value != null)
+                                var result = await function.ExecuteAsync() as FunctionResult;
+                                if (result != null)
+                                {
+                                    if (result.Status == FunctionStatus.Ok)
                                     {
-                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Use Functions: '{UseFunctions}'", step.Name, string.Join(", ", functionResult.Value.Functions));
+                                        Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Result: '{Result}'", step.Name, result.StringValue ?? "NA");
                                         await SignalRStatusService.SendProgressUpdate(
                                             taskDescriptor.SignalRGroupName,
                                             (float)currentStep / stepsCount,
-                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Use Functions: '{string.Join(", ", functionResult.Value.Functions)}'.",
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Result: '{result.StringValue ?? "NA"}'.",
                                             false);
                                     }
                                     else
                                     {
-                                        Logger.LogWarning("Workflow step: '{StepName}' executed with status: '{Status}'. Reason: '{Reason}'", step.Name, functionResult.Status, functionResult.Reason);
+                                        Logger.LogWarning("Workflow step: '{StepName}' executed with status: '{Status}'. Reason: '{Reason}'", step.Name, result.Status, result.Reason);
                                         await SignalRStatusService.SendProgressUpdate(
                                             taskDescriptor.SignalRGroupName,
                                             (float)currentStep / stepsCount,
-                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed with status: '{functionResult.Status}'. Reason: '{functionResult.Reason}'.",
+                                            $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed with status: '{result.Status}'. Reason: '{result.Reason}'.",
                                             false);
                                     }
                                 }
                                 else
                                 {
-                                    throw new Exception($"Unexpected result type from GetUseFunctions.ExecuteAsync(): {result?.GetType().Name}");
+                                    throw new Exception($"Unexpected result type from function '{step.Type}.ExecuteAsync()': {result?.GetType().Name}");
                                 }
                             }
-                            break;
-
-                        // #24 — GET_ZONES {#f24}
-                        case "GET_ZONES":
+                            else
                             {
-                                var function = new GetZones(this);
-                                var result = await function.ExecuteAsync<Zones>();
-                                if (!string.IsNullOrEmpty(function.Query))
-                                {
-                                    await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", function.Query, "", false);
-                                }
-
-                                if (result.Status == FunctionStatus.Ok && result.Value != null)
-                                {
-                                    var zones = string.Join(", ", result.Value.Values);
-                                    Logger.LogInformation("Workflow step: '{StepName}' executed successfully. Zones: '{Zones}'", step.Name, zones);
-                                    await SignalRStatusService.SendProgressUpdate(
-                                        taskDescriptor.SignalRGroupName,
-                                        (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed successfully. Zones: '{zones}'.",
-                                        false);
-                                }
-                                else
-                                {
-                                    Logger.LogWarning("Workflow step: '{StepName}' executed with status: '{Status}'. Reason: '{Reason}'", step.Name, result.Status, result.Reason);
-                                    await SignalRStatusService.SendProgressUpdate(
-                                        taskDescriptor.SignalRGroupName,
-                                        (float)currentStep / stepsCount,
-                                        $"(Step {currentStep}/{stepsCount}) Workflow step: '{step.Name}' executed with status: '{result.Status}'. Reason: '{result.Reason}'.",
-                                        false);
-                                }
+                                Logger.LogError("Unknown Step Type: {StepType}.", step.Type);
+                                await SignalRStatusService.SendProgressUpdate(
+                                    taskDescriptor.SignalRGroupName,
+                                    0,
+                                    $"Unknown Step Type: '{step.Type}'.",
+                                    true);
+                                throw new Exception($"Unknown Step Type: '{step.Type}'.");
                             }
-                            break;
-
-                        default:
-                            Logger.LogError("Unknown Step Type: {StepType}.", step.Type);
                             break;
                     }
                 }

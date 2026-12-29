@@ -14,7 +14,12 @@ namespace VNGPortal.Functions
         {
         }
 
-        public override async Task<FunctionResult<T>> ExecuteAsync<T>()
+        public override async Task<object> ExecuteAsync()
+        {
+            return await ExecuteAsyncCore<UseFunctions>();
+        }
+
+        protected override async Task<FunctionResult> ExecuteAsyncCore<T>()
         {
             try
             {
@@ -35,15 +40,16 @@ namespace VNGPortal.Functions
                 var useFunctions = await SPARQLServer.RetrieveValues(queryResult, "function");
                 if ((useFunctions != null) && (useFunctions.Count > 0))
                 {
-                    Variables.Add("useFunctions", new UseFunctions(useFunctions));
+                    var useFunctionsRec = new UseFunctions(useFunctions);
+                    Variables.Add("useFunctions", useFunctionsRec);
                     Variables.Add("mainUseFunction", new MainUseFunction(useFunctions[0]));
 
                     Logger.LogInformation("GetUseFunctions completed successfully.");
 
-                    return (FunctionResult<T>)(object)FunctionResult<UseFunctions>.Ok(new UseFunctions(useFunctions));
+                    return FunctionResult.Ok(useFunctionsRec, string.Join(", ", useFunctions));
                 }
 
-                return FunctionResult<T>.NotApplicable("No Use Functions found.");
+                return FunctionResult.NotApplicable("No Use Functions found.");
             }
             catch (Exception ex)
             {

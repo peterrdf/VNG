@@ -8,14 +8,14 @@ namespace VNGPortal.Functions
         InsufficientData
     }
 
-    public record FunctionResult<T>(FunctionStatus Status, T? Value, string? Reason = null)
+    public record FunctionResult(FunctionStatus Status, object? Value, string? StringValue, string? Reason = null)
     {
-        public static FunctionResult<T> Ok(T value) => new(FunctionStatus.Ok, value);
+        public static FunctionResult Ok(object value, string? stringValue) => new(FunctionStatus.Ok, value, stringValue);
 
-        public static FunctionResult<T> Review(T? value, string reason) => new(FunctionStatus.ReviewRequired, value, reason);
+        public static FunctionResult Review(object? value, string reason) => new(FunctionStatus.ReviewRequired, value, default, reason);
 
-        public static FunctionResult<T> NotApplicable(string? reason = null) => new(FunctionStatus.NotApplicable, default, reason);
+        public static FunctionResult NotApplicable(string? reason = null) => new(FunctionStatus.NotApplicable, default, default, reason);
 
-        public static FunctionResult<T> Insufficient(string reason) => new(FunctionStatus.InsufficientData, default, reason);
+        public static FunctionResult Insufficient(string reason) => new(FunctionStatus.InsufficientData, default, default, reason);
     }
 }

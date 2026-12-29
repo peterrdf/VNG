@@ -13,7 +13,7 @@ namespace VNGPortal.Functions
         {
         }
 
-        public override async Task<FunctionResult<T>> RunAsync<T>()
+        public override async Task<FunctionResult<T>> ExecuteAsync<T>()
         {
             try
             {

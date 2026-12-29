@@ -413,7 +413,7 @@ namespace VNGPortal.Workflows
                         case "GET_USE_FUNCTIONS":
                             {
                                 var function = new GetUseFunctions(this);
-                                var result = await function.RunAsync<UseFunctions>();
+                                var result = await function.ExecuteAsync<UseFunctions>();
                                 if (result is FunctionResult<UseFunctions> functionResult)
                                 {
                                     if (!string.IsNullOrEmpty(function.Query))
@@ -442,7 +442,7 @@ namespace VNGPortal.Workflows
                                 }
                                 else
                                 {
-                                    throw new Exception($"Unexpected result type from GetUseFunctions.RunAsync(): {result?.GetType().Name}");
+                                    throw new Exception($"Unexpected result type from GetUseFunctions.ExecuteAsync(): {result?.GetType().Name}");
                                 }
                             }
                             break;
@@ -451,7 +451,7 @@ namespace VNGPortal.Workflows
                         case "GET_ZONES":
                             {
                                 var function = new GetZones(this);
-                                var result = await function.RunAsync<Zones>();
+                                var result = await function.ExecuteAsync<Zones>();
                                 if (!string.IsNullOrEmpty(function.Query))
                                 {
                                     await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", function.Query, "", false);

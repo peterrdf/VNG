@@ -9,9 +9,9 @@ namespace VNGPortal.Functions
         {
         }
 
-        public override Task<FunctionResult<T>> RunAsync<T>()
+        public override Task<FunctionResult<T>> ExecuteAsync<T>()
         {
-            throw new NotImplementedException("SPARQLFunction.RunAsync() is not implemented. Please implement this method in a derived class.");
+            throw new NotImplementedException("SPARQLFunction.ExecuteAsync() is not implemented. Please implement this method in a derived class.");
         }
 
         protected string? RetrieveQuery(string ttl)

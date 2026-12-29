@@ -14,12 +14,7 @@ namespace VNGPortal.Functions
         {
         }
 
-        public override async Task<object> ExecuteAsync()
-        {
-            return await ExecuteAsyncCore<UseFunctions>();
-        }
-
-        protected override async Task<FunctionResult> ExecuteAsyncCore<T>()
+        public override async Task<FunctionResult> ExecuteAsync()
         {
             try
             {

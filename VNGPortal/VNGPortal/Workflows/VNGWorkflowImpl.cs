@@ -418,7 +418,7 @@ namespace VNGPortal.Workflows
                                     await SignalRStatusService.SendQueryUpdate(taskDescriptor.SignalRGroupName, "SPARQL Query", sparqlFunction.Query, "", false);
                                 }
 
-                                var result = await function.ExecuteAsync() as FunctionResult;
+                                var result = await function.ExecuteAsync();
                                 if (result != null)
                                 {
                                     if (result.Status == FunctionStatus.Ok)

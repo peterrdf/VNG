@@ -13,12 +13,7 @@ namespace VNGPortal.Functions
         {
         }
 
-        public override async Task<object> ExecuteAsync()
-        {
-            return await ExecuteAsyncCore<Zones>();
-        }
-
-        protected override async Task<FunctionResult> ExecuteAsyncCore<T>()
+        public override async Task<FunctionResult> ExecuteAsync()
         {
             try
             {

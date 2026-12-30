@@ -19,13 +19,14 @@ namespace VNGService.Pages
         }
 
         public IActionResult OnPostGetBBLRequirement(
-            [FromForm] string? table,
-            [FromForm] string? function,
+            [FromForm] string? article,
+            [FromForm] string? useFunction,
+            [FromForm] string? subject,
             [FromForm] string? date)
         {
-            if (string.IsNullOrWhiteSpace(table) || string.IsNullOrWhiteSpace(function))
+            if (string.IsNullOrWhiteSpace(article) || string.IsNullOrWhiteSpace(useFunction) || string.IsNullOrWhiteSpace(subject))
             {
-                return BadRequest(new { error = "'table' and 'function' are required." });
+                return BadRequest(new { error = "'article', 'useFunction' and 'subject' are required." });
             }
 
             if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
@@ -34,7 +35,7 @@ namespace VNGService.Pages
             }
 
             // #bbl - placeholder values
-            double? value = (table, function) switch
+            double? value = (article, subject) switch
             {
                 ("4.24", "heightDifferenceMeans") => 100,
                 ("4.49", "maximumCompartmentArea") => 100,
@@ -44,7 +45,7 @@ namespace VNGService.Pages
                 _ => null
             };
 
-            _logger.LogInformation("Retrieved BBL Requirement: '{Table}:{Function}:{Date}' = '{Value}'", table, function, date, value);
+            _logger.LogInformation("Retrieved BBL Requirement: '{Article}:{UseFunction}:{Subject}:{Date}' = '{Value}'", article, useFunction, subject, date, value);
 
             if (value == null)
             {

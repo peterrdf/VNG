@@ -15,6 +15,12 @@ shacl:BrandcompartimentenAreaShape a shacl:Shape ;
     shacl:parameters (
         [ a shacl:Parameter ;
           shacl:type "template" ;
+          shacl:name "mainUseFunction" ;
+          shacl:regExpr "(?<useFunction>###USE_FUNCTION###)" ;
+          shacl:regExprGroup "useFunction" ;
+          shacl:target "###USE_FUNCTION###" ]
+        [ a shacl:Parameter ;
+          shacl:type "template" ;
           shacl:name "date" ;
           shacl:regExpr "(?<date>###DATE###)" ;
           shacl:regExprGroup "date" ;
@@ -46,11 +52,11 @@ geom:BrandcompartimentenAreaShape
             ]
         ] ;
         sh:select \"\"\"
-            SELECT $this ?value ?globalId
+            SELECT $this ?value ?globalId ?maximumCompartmentArea
             WHERE {
                 $this geom:globalId               ?globalId ;
                       geom:brandcompartimentArea  ?value .
-                BIND(vng:fnGetBBLRequirement('4.49', 'maximumCompartmentArea', '###DATE###') AS ?maximumCompartmentArea)
+                BIND(vng:fnGetBBLRequirement('4.49', '###USE_FUNCTION###', 'maximumCompartmentArea', '###DATE###') AS ?maximumCompartmentArea)
                 FILTER(?value > ?maximumCompartmentArea)
             }
         \"\"\" ;

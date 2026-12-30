@@ -4,7 +4,7 @@ import org.apache.jena.atlas.json.JSON;
 import org.apache.jena.atlas.json.JsonObject;
 import org.apache.jena.atlas.json.JsonValue;
 import org.apache.jena.sparql.expr.*;
-import org.apache.jena.sparql.function.FunctionBase3;
+import org.apache.jena.sparql.function.FunctionBase4;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,7 +16,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-public class fnGetBBLRequirementFunction extends FunctionBase3 {
+public class fnGetBBLRequirementFunction extends FunctionBase4 {
 
     private static final Logger LOG = LoggerFactory.getLogger(fnGetBBLRequirementFunction.class);
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
@@ -26,16 +26,17 @@ public class fnGetBBLRequirementFunction extends FunctionBase3 {
     private static final String SERVICE_BASE_URL = "http://vngservice:8080";
 
     @Override
-    public NodeValue exec(NodeValue table, NodeValue function, NodeValue date) {
-        if (!table.isString() || !function.isString() || !date.isString())
-            throw new ExprEvalException("fnGetBBLRequirement: expected 3 strings, got: "
-                    + table + ", " + function + ", " + date);
+    public NodeValue exec(NodeValue article, NodeValue useFunction, NodeValue subject, NodeValue date) {
+        if (!article.isString() || !useFunction.isString() || !subject.isString() || !date.isString())
+            throw new ExprEvalException("fnGetBBLRequirement: expected 4 strings, got: "
+                    + article + ", " + useFunction + ", " + subject + ", " + date);
 
         try {
             URI uri = URI.create(SERVICE_BASE_URL + "/Functions?handler=GetBBLRequirement");
 
-            String formBody = "table=" + encode(table.getString())
-                    + "&function=" + encode(function.getString())
+            String formBody = "article=" + encode(article.getString())
+                    + "&useFunction=" + encode(useFunction.getString())
+                    + "&subject=" + encode(subject.getString())
                     + "&date=" + encode(date.getString());
 
             HttpRequest request = HttpRequest.newBuilder()

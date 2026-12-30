@@ -13,7 +13,7 @@ namespace VNGPortal.Functions
         public abstract Task<FunctionResult> ExecuteAsync();
 
         protected VNGWorkflowBase VNGWorkflow { get; }        
-        protected IDictionary<string, object> Variables { get => VNGWorkflow.Variables; }
+        protected IDictionary<string, Value> Variables { get => VNGWorkflow.Variables; }
         protected IConfiguration Configuration { get => VNGWorkflow.Configuration; }
         protected ILogger Logger { get => VNGWorkflow.Logger; }        
     }

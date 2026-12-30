@@ -8,7 +8,7 @@ namespace VNGPortal.Workflows
     {
         #region Fields
         private readonly Workflow _workflow;
-        private readonly Dictionary<string, object> _variables = new();
+        private readonly Dictionary<string, Value> _variables = new();
         private readonly IConfiguration _configuration;
         private readonly ILogger _logger;        
         private readonly ISignalRStatusService _signalRStatusService;
@@ -120,7 +120,7 @@ namespace VNGPortal.Workflows
         public Workflow Workflow => _workflow;
         public IDictionary<string, string> SPARQLs { get; set; } = new Dictionary<string, string>();
         public IDictionary<string, string> SHACLs { get; set; } = new Dictionary<string, string>();
-        public Dictionary<string, object> Variables => _variables;
+        public Dictionary<string, Value> Variables => _variables;
         public IConfiguration Configuration => _configuration;
         public ILogger Logger => _logger;
         public ISignalRStatusService SignalRStatusService => _signalRStatusService;

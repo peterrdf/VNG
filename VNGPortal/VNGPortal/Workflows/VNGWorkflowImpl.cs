@@ -42,7 +42,7 @@ namespace VNGPortal.Workflows
             //DatasetName = "test1"; // Debugging: use a fixed dataset name for testing
 
             // Date parameter for SHACL validation
-            Variables["date"] = DateTime.Now.ToString("yyyy-MM-dd");
+            Variables["date"] = new StringValue(DateTime.Now.ToString("yyyy-MM-dd"));
 
             //
             // Execute workflow steps
@@ -487,7 +487,7 @@ namespace VNGPortal.Workflows
                 if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
                     Variables.TryGetValue(param.Name, out var variable))
                 {
-                    value = variable?.ToString();
+                    value = variable.ToString();
                 }
 
                 if (string.IsNullOrEmpty(value))
@@ -522,12 +522,7 @@ namespace VNGPortal.Workflows
                 if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
                     Variables.TryGetValue(param.Name, out var variable))
                 {
-                    if (variable is System.Collections.IEnumerable and not string)
-                    {
-                        throw new Exception($"SHACL shape '{shaclShape.Id}': template parameter '{param.Name}' ({param.Target}) requires a single value.");
-                    }
-
-                    value = Convert.ToString(variable, System.Globalization.CultureInfo.InvariantCulture);
+                    value = variable.ToString();
                 }
 
                 if (string.IsNullOrEmpty(value))

@@ -109,11 +109,81 @@ namespace VNGPortal.Workflows
         public static string ToDatasetName(string value) =>
             Regex.Replace(value, @"[^A-Za-z0-9_\-]", "_");
 
-        public abstract string ApplyQueryParameters(SPARQLQuery sparqlQuery, string query);
-        public abstract string ApplyShapeParameters(SHACLShape shaclShape, string shape);
+        public string ApplyQueryParameters(SPARQLQuery sparqlQuery, string query)
+        {
+            foreach (var param in sparqlQuery.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
+            {
+                string? value = param.Value;
+                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
+                    Variables.TryGetValue(param.Name, out var variable))
+                {
+                    value = variable.ToString();
+                }
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new Exception($"SPARQL query '{sparqlQuery.Id}': no value for template parameter '{param.Name}' ({param.Target}).");
+                }
+
+                // The value is placed inside a SPARQL string literal
+                var escapedValue = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+
+                query = Regex.Replace(query, param.RegExpr, m =>
+                {
+                    if (!string.IsNullOrEmpty(param.RegExprGroup) && m.Groups[param.RegExprGroup].Success)
+                    {
+                        var group = m.Groups[param.RegExprGroup];
+                        return m.Value.Substring(0, group.Index - m.Index) + escapedValue + m.Value.Substring(group.Index - m.Index + group.Length);
+                    }
+                    return escapedValue;
+                });
+
+                Logger.LogInformation("SPARQL query '{QueryId}' - Template Argument: '{Target}' = '{Value}'", sparqlQuery.Id, param.Target, value);
+            }
+
+            return query;
+        }
+
+        public string ApplyShapeParameters(SHACLShape shaclShape, string shape)
+        {
+            foreach (var param in shaclShape.ParameterList.Where(p => p.Type == "template" && !string.IsNullOrEmpty(p.RegExpr)))
+            {
+                string? value = param.Value;
+                if (string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(param.Name) &&
+                    Variables.TryGetValue(param.Name, out var variable))
+                {
+                    value = variable.ToString();
+                }
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new Exception($"SHACL shape '{shaclShape.Id}': no value for template parameter '{param.Name}' ({param.Target}).");
+                }
+
+                // Keep quotes and backslashes from terminating a SPARQL string literal
+                var escapedValue = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+
+                shape = Regex.Replace(shape, param.RegExpr, m =>
+                {
+                    if (!string.IsNullOrEmpty(param.RegExprGroup) && m.Groups[param.RegExprGroup].Success)
+                    {
+                        var group = m.Groups[param.RegExprGroup];
+                        return m.Value.Substring(0, group.Index - m.Index) + escapedValue + m.Value.Substring(group.Index - m.Index + group.Length);
+                    }
+                    return escapedValue;
+                });
+
+                Logger.LogInformation("SHACL shape '{ShapeId}' - Template Argument: '{Target}' = '{Value}'", shaclShape.Id, param.Target, value);
+            }
+
+            return shape;
+        }
         #endregion // Methods
 
         #region Properties
+        public IConfiguration Configuration => _configuration;
+        public ILogger Logger => _logger;
+        protected ISignalRStatusService SignalRStatusService => _signalRStatusService;
         public abstract string Name { get; }
         public abstract string Description { get; }
         public string DatasetName { get; set; } = string.Empty;
@@ -121,10 +191,7 @@ namespace VNGPortal.Workflows
         public IDictionary<string, string> SPARQLs { get; set; } = new Dictionary<string, string>();
         public IDictionary<string, string> SHACLs { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, Value> Variables => _variables;
-        public IConfiguration Configuration => _configuration;
-        public ILogger Logger => _logger;
-        public ISignalRStatusService SignalRStatusService => _signalRStatusService;
-        public abstract SPARQL.Server? SPARQLServer { get; protected set; }
+        public abstract SPARQL.Server? SPARQLServer { get; protected set; }        
         #endregion // Properties
     }
 }
